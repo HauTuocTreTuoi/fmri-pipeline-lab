@@ -25,7 +25,7 @@ class Science(unittest.TestCase):
     def test_nyu_shape(self):
         from lab.config import validate
         rng = np.random.default_rng(0)
-        c = validate(dict(cohort=226, repeats=2, shuffle=True))
+        c = validate(dict(cohort=226, repeats=2, shuffle=True, selection="benchmark"))
         out = classify(rng.normal(size=(226, 210)), rng.normal(size=(226, 6)),
                        np.arange(226) % 2, c, lambda *a: None)
         self.assertGreater(len(out["chosen"]), 0)

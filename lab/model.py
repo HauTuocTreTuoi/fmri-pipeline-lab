@@ -1,9 +1,8 @@
 """Signal processing and surface estimation for the local lab."""
-from pathlib import Path
 import types
 import sys
 import numpy as np
-from .config import DATA, STUDY_CODE, digest
+from .config import DATA, STUDY_CODE
 
 
 def synthetic():

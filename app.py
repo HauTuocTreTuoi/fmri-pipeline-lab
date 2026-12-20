@@ -139,7 +139,14 @@ class Request(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2 and re.fullmatch(IDENTIFIER, sys.argv[1]):
+    if os.environ.get("FMRI_LAB_CHECK") == "1" and len(sys.argv) == 1:
+        # Exercise the standard launcher without starting an interactive server.
+        import numpy, scipy, sklearn, nilearn, xgboost, umap
+        from lab.model import synthetic
+        b, y = synthetic()
+        assert len(b) == len(y) == 40
+        print("Launcher and numerical imports passed on " + sys.platform)
+    elif len(sys.argv) == 2 and re.fullmatch(IDENTIFIER, sys.argv[1]):
         from lab.run import main
         main()
     else:

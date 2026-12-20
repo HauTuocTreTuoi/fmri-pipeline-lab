@@ -13,5 +13,6 @@ if exist "%~dp0runtime\python\python.exe" (
 )
 if errorlevel 1 (
   echo Setup stopped. See the error above and README.md.
-  pause
+  if not defined FMRI_LAB_CHECK pause
+  exit /b 1
 )

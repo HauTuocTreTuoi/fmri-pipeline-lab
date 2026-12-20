@@ -1,7 +1,6 @@
 """Server-side validation and local reference-data discovery."""
 import hashlib
 import json
-import os
 from pathlib import Path
 import time
 import zipfile
@@ -29,7 +28,7 @@ STUDY_CODE = {
 }
 
 DEFAULTS = dict(cohort=40, mode="roi", neighbors=31, distance=0.1, seed=42,
-                cutoff=0.1136, cost=2.5, selection="benchmark", folds=5,
+                cutoff=0.1136, cost=2.5, selection="within", folds=5,
                 repeats=1, splitSeed=0, shuffle=False, terms="pair", kernel="rbf")
 
 

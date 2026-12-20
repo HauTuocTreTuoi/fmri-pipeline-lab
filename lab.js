@@ -10,7 +10,7 @@ const modes = {demo:"Simulated · 40 subjects",scans:"Download 40 scans",roi:"Re
 const names = {all:"All connections",selected:"Selected connections",pde:"PDE model",loo:"PDE · leave-one-out"};
 const terms = ["1","u","uₓ","u·uₓ","uₓₓ","u·uₓₓ"];
 let cohort=40, step=0, runtime=null, page="overview", cfg, report=null, sample=null, current=0, region=0, branch="pde", repeat=0;
-let lastRun=null, timeout, busy=false, pending=0, other=null;
+let lastRun=null, timeout, busy=false, pending=0;
 const option = (v,label,sel) => `<option value="${esc(v)}" ${String(v)===String(sel)?"selected":""}>${esc(label)}</option>`;
 const options = (items,sel) => Object.entries(items).map(([k,v])=>option(k,v,sel)).join("");
 const btn = (label,act,v="",cls="") => `<button type="button" class="btn ${cls}" data-act="${act}" data-v="${v}">${label}</button>`;
@@ -123,7 +123,7 @@ function setup(){
 }
 function progress(){
  const a=runtime?.runs.find(r=>r.id===(runtime.active||lastRun));
- if(!a)return "";
+ if(!a||(page==="results"&&a.state==="complete"))return "";
  return panel(a.state==="running"?"Running · "+a.percent+"%":a.state==="complete"?"Run complete":"Run "+esc(a.state),esc(a.message),
  `<progress max="100" value="${a.percent}"></progress><div class="actions">${a.state==="running"?btn("Stop run","stop",a.id):a.state==="complete"?btn("View results →","load",a.id,"primary"):""}
  <a href="/api/${a.id}/run.log" target="_blank" rel="noreferrer">Run log ↗</a></div>`);
