@@ -1,0 +1,31 @@
+name: Real 40-subject scan validation
+on:
+  push:
+    branches: ['validation/real-cohorts']
+    paths: ['validation/**', '.github/workflows/real-cohorts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-scans:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run on real public 40-subject data
+        run: python -u -m validation.real_cohorts --public-40
