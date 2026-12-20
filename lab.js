@@ -71,7 +71,7 @@ function studyCompare(){
     (d.checkpoints?panel("Restarting from different checkpoints","40 subjects · identical split design, different starting points",table(["Start","5-fold","Leave-one-out"],d.checkpoints.map(([k,a,b])=>[k,pct(a),pct(b)]))+note("Retaining the paper embedding recovered the archived score. Relearning it from the paper signals did not.")):"")+
     panel("Accuracy by model","Signed change in percentage points (pp).",table(["Model","Windows","Colab","Change"],Object.keys(names).map(k=>[names[k],...d[k].map(pct),delta(...d[k])]))+
      `<div class="actions buttonbar">${btn("Download CSV","csv")}${link("Try these settings","experiment","primary")}</div>`)+
-    panel("Compare local runs","Open two completed runs to inspect settings and disagreement on paired splits.",localCompare())+
+    panel("Compare local runs","Compare models, settings, software versions and paired predictions.",localCompare())+
     panel("Study sources","Archived summaries from the earlier project runs. New runs are kept separately.",`<p><a href="https://doi.org/10.1186/s40708-025-00283-w">Bica et al. (2025) ↗</a> &nbsp; · &nbsp; <a href="https://nilearn.github.io/stable/modules/description/adhd.html">ADHD-200 subset ↗</a> &nbsp; · &nbsp; <a href="https://github.com/snagcliffs/PDE-FIND">PDE-FIND ↗</a></p>`);
 }
 function walkthrough(){
@@ -175,28 +175,53 @@ function runLabel(r){
  const id=r.id;
  return `${id.slice(0,4)}-${id.slice(4,6)}-${id.slice(6,8)} · ${id.slice(9,11)}:${id.slice(11,13)}:${id.slice(13,15)} · ${r.settings.cohort} · ${modes[r.settings.mode]}`;
 }
+
 function localCompare(){
  const list=completed();
- if(list.length<2)return note("Complete two local runs to compare them here. "+'<a href="#experiment">New experiment →</a>');
  const sel=(id,v)=>`<label>Run ${id}<select id="compare${id}">${list.map(r=>option(r.id,runLabel(r),v)).join("")}</select></label>`;
- return `<div class="fields">${sel("A",list[0].id)}${sel("B",list[1].id)}</div><div class="actions buttonbar">${btn("Compare runs","compare","","primary")}</div><div id="diff"></div>`;
+ const picker=id=>`<label>Report ${id}<input type="file" id="file${id}" accept=".json,application/json"></label>`;
+ return (list.length>=2?`<div class="fields">${sel("A",list[0].id)}${sel("B",list[1].id)}</div><div class="actions buttonbar">${btn("Compare runs","compare","","primary")}</div>`:"")+
+   `<div class="section"><h3>Reports from different computers</h3><p class="small">Extract the <code>report.json</code> file from each results ZIP. Both files are read in this browser and stay on this computer.</p>
+   <div class="fields">${picker("A")}${picker("B")}</div><div class="actions buttonbar">${btn("Compare reports","files","","primary")}</div></div><div id="diff" aria-live="polite"></div>`;
 }
-async function compareRuns(){
- const a=await getReport($("#compareA").value), b=await getReport($("#compareB").value);
+async function readReport(id){
+ const file=$("#file"+id).files[0];
+ if(!file)throw Error("Choose both report.json files.");
+ if(file.size>12*1024*1024)throw Error("Report is too large. Select report.json from the extracted results.");
+ let r;
+ try{
+  r=JSON.parse(await file.text());
+  const {cohort:n,repeats:m}=r.settings;
+  if(![40,226].includes(n)||!Number.isInteger(m)||m<1||m>200||!Array.isArray(r.labels)||r.labels.length!==n||
+    !Array.isArray(r.lengths)||r.lengths.length!==n||!r.environment||!r.branches.pde||!r.checksums)throw Error();
+  for(const k of Object.keys(r.branches)){
+    const b=r.branches[k];
+    if(!["all","selected","pde"].includes(k)||!Number.isFinite(b.mean)||b.mean<0||b.mean>100||
+       b.predictions.length!==m||!b.predictions.every(row=>Array.isArray(row)&&row.length===n&&row.every(v=>v===0||v===1)))throw Error();
+  }
+ }catch{throw Error("Report "+id+" is not a valid Pipeline Lab report.json.")}
+ return r;
+}
+async function compareRuns(files=false){
+ $("#diff").innerHTML="";
+ const [a,b]=await Promise.all(["A","B"].map(id=>files?readReport(id):getReport($("#compare"+id).value)));
  if(!$("#diff"))return;
  const same=k=>JSON.stringify(a[k])===JSON.stringify(b[k]);
  const keys=Object.keys(a.settings).filter(k=>a.settings[k]!==b.settings[k]);
- const paired=!keys.some(k=>["cohort","mode","folds","splitSeed","shuffle","repeats"].includes(k))&&same("labels")&&same("lengths")&&same("checksums");
- const rows=Object.keys(a.branches).filter(k=>b.branches[k]).map(k=>{
+ const paired=!keys.some(k=>["cohort","mode","folds","splitSeed","shuffle","repeats"].includes(k))&&same("labels")&&same("lengths")&&same("checksums")&&same("splitDigest")&&same("inputDigest")&&a.inputDigest&&a.splitDigest;
+ const common=Object.keys(a.branches).filter(k=>Object.hasOwn(b.branches,k));
+ const rows=common.map(k=>{
    const x=a.branches[k], y=b.branches[k], p=x.predictions.flat(), q=y.predictions.flat();
    return [names[k],pct(x.mean),pct(y.mean),delta(x.mean,y.mean),paired?fmt(p.filter((v,i)=>v!==q[i]).length)+" / "+fmt(p.length):"—"];
  });
- $("#diff").innerHTML=table(["Model","A","B","B − A","Flips"],rows)+
-    (paired?"":note("Inputs or split designs differ. Predictions are not paired.",true))+
-    table(["Setting","A","B"],[["Solver",esc(a.solver),esc(b.solver)],...keys.map(k=>[esc(k),esc(a.settings[k]),esc(b.settings[k])])]);
+ const versions=r=>[r.environment.os,r.environment.machine,"Python "+r.environment.python].map(esc).join(" · ");
+ const libs=Object.keys(a.environment.libraries||{}).filter(k=>a.environment.libraries[k]!==b.environment.libraries?.[k]);
+ $("#diff").innerHTML=legend(["Report A","Report B"])+common.map(k=>pair(names[k],[a.branches[k].mean,b.branches[k].mean])).join("")+axis+
+    table(["Model","A","B","B − A","Flips"],rows)+
+    (paired?note("Matching input and test-fold fingerprints. Flips count changes in held-out predictions across all repeats."):note("Matching input and split fingerprints could not be established. Only aggregate scores are shown.",true))+
+    table(["Setting","A","B"],[["System",versions(a),versions(b)],["Solver",esc(a.solver),esc(b.solver)],...keys.map(k=>[esc(k),esc(a.settings[k]),esc(b.settings[k])]),...libs.map(k=>[esc(k),esc(a.environment.libraries[k]),esc(b.environment.libraries?.[k])])])+
+    (a.id===b.id?note("These reports have the same run ID.",true):"");
 }
-
-
 function plot(datasets,kind,desc){
  const all=datasets.flat(), xs=all.map(x=>x[0]), ys=all.map(x=>x[1]);
  const low=Math.min(...ys),high=Math.max(...ys),start=Math.min(...xs),end=Math.max(...xs);
@@ -332,6 +357,7 @@ async function action(act,v){
   case "legacy":cfg={...defaults(),mode:cfg.mode,selection:"benchmark",repeats:cohort===40?1:200};break;
   case "reset":cfg=defaults();break;
   case "compare":return compareRuns();
+  case "files":return compareRuns(true);
  }
  render();
 }

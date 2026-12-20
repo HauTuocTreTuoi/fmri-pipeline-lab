@@ -21,6 +21,8 @@ The launcher downloads [uv](https://docs.astral.sh/uv/), Python 3.12 if needed, 
 3. Open **Results**. Choose a model, repeat, participant and signal component. Use **Export ZIP** for the predictions, coefficients, run metadata and arrays.
 4. Use **Reuse settings**, change one parameter, and run again. **Compare → Compare local runs** shows accuracy differences and prediction flips for matching inputs and splits.
 
+To compare **different computers**, extract both results ZIPs and select each `report.json` under **Compare → Reports from different computers**. This also works in the offline preview. The app displays paired flip counts only when the input and fold fingerprints match.
+
 ## Which data do I need?
 
 | Source | Included in the GitHub download? | What happens |

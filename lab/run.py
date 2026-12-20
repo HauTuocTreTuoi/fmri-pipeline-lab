@@ -1,5 +1,6 @@
 """One subprocess per run so cancelling a job also stops numerical work."""
 import csv
+import hashlib
 import importlib.metadata
 import platform
 import sys
@@ -89,7 +90,13 @@ def run(folder, settings, update):
            "machine": platform.machine(), "libraries": versions,
            "threadpools": [{k: info.get(k) for k in ("internal_api", "version", "architecture", "num_threads")}
                            for info in threadpool_info()]}
-    result.update(settings=c, solver=solver, checksums=source, environment=env,
+    fingerprint = hashlib.sha256()
+    if b is not None:
+        for block in b:
+            fingerprint.update(np.ascontiguousarray(block, dtype="<f8").tobytes())
+    else:
+        fingerprint.update(source[name].encode("ascii"))
+    result.update(inputDigest=fingerprint.hexdigest(), settings=c, solver=solver, checksums=source, environment=env,
                   id=folder.name, lengths=lengths.tolist(), labels=y.tolist(),
                   coefficients=pde.tolist(), elapsed=round(time.monotonic()-start, 2))
     write(folder / "report.json", result)

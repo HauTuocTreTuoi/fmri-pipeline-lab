@@ -66,6 +66,16 @@ with sync_playwright() as pw, LocalLab() as server:
     with page.expect_download() as download:
         page.locator('a[href$="/results.zip"]').click()
     assert not download.value.failure()
+    import zipfile
+    with zipfile.ZipFile(download.value.path()) as z:
+        data = z.read("report.json")
+    page.goto((ROOT / "index.html").as_uri() + "#compare")
+    for letter in "AB":
+        page.locator("#file"+letter).set_input_files(
+            {"name": "report.json", "mimeType": "application/json", "buffer": data})
+    page.locator('[data-act="files"]').click()
+    page.get_by_text("Matching input and test-fold fingerprints.", exact=False).wait_for()
+    page.get_by_text("0 / 80", exact=True).first.wait_for()
     assert not errors, errors
     print("Preview, navigation, local run, subject charts and export passed.")
     browser.close()

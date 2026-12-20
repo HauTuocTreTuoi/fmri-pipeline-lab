@@ -1,4 +1,5 @@
 """Paired out-of-fold scores. No image downloads or disk reads here."""
+import hashlib
 import numpy as np
 from sklearn.metrics import confusion_matrix, balanced_accuracy_score
 from sklearn.model_selection import StratifiedKFold, LeaveOneOut
@@ -55,12 +56,14 @@ def classify(cbc, pde, y, c, update):
     outputs = {k: dict(scores=[], balanced=[], folds=[], predictions=[], loo=None)
                for k in branches}
     selected_counts = []
+    splits = hashlib.sha256()
     for i in range(c["repeats"]):
         seed = c["splitSeed"] + i if c["shuffle"] else None
         cv = StratifiedKFold(c["folds"], shuffle=c["shuffle"], random_state=seed)
         predictions = {k: np.zeros(n, dtype=int) for k in branches}
         fold_scores = {k: [] for k in branches}
         for j, (train, test) in enumerate(cv.split(cbc, y)):
+            splits.update(np.asarray([i, j, len(test), *test], dtype="<i4").tobytes())
             for k, a in branches.items():
                 if k == "selected" and selected is None:
                     subset = ridge_path(a[train], y[train])
@@ -91,5 +94,5 @@ def classify(cbc, pde, y, c, update):
         for train, test in LeaveOneOut().split(x):
             pr[test] = predict(x, train, test)
         out["loo"] = float(100 * np.mean(y == pr))
-    return {"branches": outputs, "chosen": [] if selected is None else selected.tolist(),
+    return {"splitDigest": splits.hexdigest(), "branches": outputs, "chosen": [] if selected is None else selected.tolist(),
             "foldSizes": selected_counts}
