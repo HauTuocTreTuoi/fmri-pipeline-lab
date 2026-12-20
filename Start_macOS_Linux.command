@@ -18,4 +18,17 @@ if [ ! -x "$PY" ] || ! cmp -s requirements.txt .runtime/ready; then
   "$UV" pip install --python "$PY" -r requirements.txt
   cp requirements.txt .runtime/ready
 fi
+if [ "$(uname -s)" = "Darwin" ]; then
+  # Reuse the OpenMP runtime bundled with the macOS scikit-learn wheel.
+  OMP_LIB=$(find "$PWD/.runtime/venv/lib" -name 'libomp*.dylib' -print -quit)
+  if [ -n "$OMP_LIB" ]; then
+    mkdir -p "$PWD/.runtime/openmp"
+    ln -sf "$OMP_LIB" "$PWD/.runtime/openmp/libomp.dylib"
+    export DYLD_LIBRARY_PATH="$PWD/.runtime/openmp${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+  fi
+  if ! "$PY" -s -c 'import xgboost'; then
+    echo "Check the error above. If libomp.dylib is missing, install libomp with Homebrew and relaunch." >&2
+    exit 1
+  fi
+fi
 exec "$PY" -s app.py

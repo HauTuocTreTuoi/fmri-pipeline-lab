@@ -25,3 +25,6 @@ __pycache__/
 .vscode/
 dist/
 build/
+engine/
+fMRI_Pipeline_Lab/
+*.mat
