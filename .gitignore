@@ -1,0 +1,27 @@
+# Local datasets, participant outputs and downloaded binaries
+.runtime/
+.study/
+runs/
+local/
+data/
+runtime/
+*.npz
+*.npy
+*.nii
+*.nii.gz
+*.pkl
+*.pickle
+*.csv
+*.tsv
+*.zip
+*.log
+*.env
+.env
+*.pyc
+__pycache__/
+.venv/
+.DS_Store
+.idea/
+.vscode/
+dist/
+build/
