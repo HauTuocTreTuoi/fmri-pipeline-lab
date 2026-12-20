@@ -111,7 +111,7 @@ def validate(raw):
     if not isinstance(raw, dict) or set(raw) - DEFAULTS.keys():
         raise ValueError("Unexpected experiment option.")
     c = {**DEFAULTS, **raw}
-    for k, choices in dict(cohort=[40, 226], mode=["roi","paper","saved","paper_saved","scans"],
+    for k, choices in dict(cohort=[40, 226], mode=["roi","paper","saved","paper_saved","scans","demo"],
                            selection=["off","benchmark","within"], terms=["pair","six"],
                            kernel=["rbf","linear"], folds=[3,5,10]).items():
         if c[k] not in choices:
