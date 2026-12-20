@@ -1,0 +1,14 @@
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.3
+scikit-learn==1.5.2
+nilearn==0.10.4
+nibabel==5.3.2
+xgboost==2.1.4; sys_platform != "linux" or platform_machine != "x86_64"
+xgboost-cpu==2.1.4; sys_platform == "linux" and platform_machine == "x86_64"
+umap-learn==0.5.7
+numba==0.60.0
+llvmlite==0.43.0
+pynndescent==0.5.13
+joblib==1.4.2
+threadpoolctl==3.5.0
