@@ -11,44 +11,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Identify official public sources
+      - name: Inspect public derivative formats
         shell: bash
         run: |
           python - <<'PY'
-          import urllib.request, urllib.parse, urllib.error, xml.etree.ElementTree as ET
-          import re
-          root = 'data/Projects/ADHD200/'
-          def ls(p):
-              params = urllib.parse.urlencode({'list-type':'2','prefix':p,'delimiter':'/','max-keys':50})
+          import urllib.request, urllib.parse, urllib.error, xml.etree.ElementTree as ET,csv,io,collections
+          root='data/Projects/ADHD200/'
+          site='https://fcp-indi.s3.amazonaws.com/'
+          def ls(p, delim='/', n=1000):
+              params=urllib.parse.urlencode({'list-type':'2','prefix':p,'delimiter':delim,'max-keys':n})
+              with urllib.request.urlopen(site+'?'+params,timeout=20) as r: t=ET.fromstring(r.read())
+              keys=[(x.find('{*}Key').text,int(x.find('{*}Size').text)) for x in t.findall('.//{*}Contents')]
+              dirs=[x.text for x in t.findall('.//{*}CommonPrefixes/{*}Prefix')]
+              return keys,dirs
+          for p in ['Outputs/denoise/denoise/sub-0010042/','Outputs/denoise/denoise/sub-0010001/','Outputs/cpac/raw_outputs/pipeline_adhd200-benchmark/0010020_session_1/','Outputs/fmriprep/fmriprep/sub-0010002/ses-1/func/']:
+              keys,dirs=ls(root+p,'',300)
+              print('FILES',p)
+              for k,s in keys:
+                  if s and (p.startswith('Outputs/denoise') or 'timeseries' in k.lower() or 'roi' in k.lower() or 'bold' in k.lower()): print(k.removeprefix(root+p),s)
+          for f in ['NYU_phenotypic.csv','KKI_phenotypic.csv','OHSU_phenotypic.csv','Peking_1_phenotypic.csv','Peking_1_TestRelease_phenotypic.csv']:
               try:
-                  with urllib.request.urlopen('https://fcp-indi.s3.amazonaws.com/?'+params,timeout=15) as r:
-                      t=ET.fromstring(r.read())
-                  prefixes=[x.text for x in t.findall('.//{*}CommonPrefixes/{*}Prefix')]
-                  files=[x.text for x in t.findall('.//{*}Contents/{*}Key')]
-                  print('LIST',p,'dirs',prefixes,'files',files[:12])
-                  return prefixes
-              except Exception as e:
-                  print('LIST',p,type(e).__name__,str(e)[:120])
-                  return []
-          ps=ls(root)
-          for p in ps:
-              if any(k in p.lower() for k in ['output','preproc','deriv','phenotyp','rawdata']):
-                  out=ls(p)
-                  for sub in out:
-                      if any(k in sub.lower() for k in ['athena','niak','/nyu/','preproc']):
-                          ls(sub)
-          for product in ['denoise','cpac','fmriprep','Resources']:
-              prefix = root+('Resources/' if product=='Resources' else 'Outputs/'+product+'/')
-              dirs=ls(prefix)
-              for sub in dirs[:3]:
-                  second=ls(sub)
-                  for sub2 in second[:2]:
-                      ls(sub2)
-          for url in ['https://www.nitrc.org/frs/download.php/7781/adhd40_metadata.tgz','https://www.nitrc.org/frs/?group_id=728']:
-              try:
-                  with urllib.request.urlopen(url,timeout=20) as r:
-                      msg=r.read(16384)
-                      title=re.search(br'<title[^>]*>(.*?)</title>',msg, re.I|re.S)
-                      print('NITRC',r.status,r.headers.get('content-type'),'title',title.group(1).decode('utf-8','replace')[:120] if title else None)
-              except Exception as e: print('NITRC',type(e).__name__)
+                  with urllib.request.urlopen(site+root+'RawDataBIDS/'+f,timeout=20) as r:
+                      reader=csv.DictReader(io.StringIO(r.read().decode('utf-8-sig'))); rows=list(reader)
+                  print('PHENO',f,reader.fieldnames,len(rows))
+                  for k in reader.fieldnames:
+                      if k.strip().lower() in ('dx','diagnosis','adhd','qc','qc_r1','id','scan_dir_id','scan dir id'):
+                          if k.strip().lower() not in ('id','scan_dir_id','scan dir id'): print(k,collections.Counter(x[k] for x in rows))
+              except Exception as e: print(type(e).__name__,str(e)[:120])
           PY
