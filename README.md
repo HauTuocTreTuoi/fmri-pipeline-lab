@@ -54,16 +54,16 @@ To compare **different computers**, extract both results ZIPs and select each `r
 
 **If you already have the study package**, place `fMRI_Pipeline_Lab.zip` or `fMRI_Pipeline_Lab_Windows_Offline.zip` next to `Start_Windows.cmd`, or leave it in Downloads. Keep the original name. Click **Rescan** in **Experiment**. There is no need to extract the original ZIP. The app also checks for an extracted `fMRI_Pipeline_Lab` folder in the same locations or the parent folder. It accepts only named files that match the embedded SHA-256 checksums. A downloaded ZIP with a suffix such as `(1)` must be renamed.
 
-The public repository excludes the individual study files and original solver sources. The public solver is an independent implementation. With matching original modules present, new study fits can use the local study solver. Each report states which path ran. The simulated run always uses the independent solver. Results from the new code can differ from the archived study. See [methods and limitations](METHODS.md).
+The public repository excludes the individual study files and original solver sources. The public solver is an independent implementation. With matching original modules present, new study fits can use the local study solver. Each report states which path ran. The simulated and public derivative runs always use the independent solver. Results from the new code can differ from the archived study. See [methods and limitations](METHODS.md).
 
 ## Privacy and troubleshooting
 
 - Keep `.study/`, `runs/`, any downloaded study archives, and exports private. The server listens on the local machine only. Exported files contain participant-level labels, predictions and derived features.
 - **View only** means the browser opened the static preview. Use the launcher to compute. A new download does not contain previous local run history.
-- For **Missing study file**, check the original filename, select **Rescan**, and check the count of recognized data files. The separate NYU checkpoint is required to compute on those 226 participants.
+- For **Missing study file**, check the original filename, select **Rescan**, and check the count of recognized data files. The separate NYU checkpoint is required to compute on the original 226 participants; the public NYU mode does not require it.
 - For a failed computation, check **Run log** or `runs/<run-id>/run.log`. The 40-scan download depends on upstream availability. Do not post run logs containing private information to a public issue.
 - If setup is blocked, use Python 3.12 in a virtual environment. Install `python -m pip install -r requirements.txt` and launch `python app.py`. On macOS, XGBoost may require an OpenMP runtime such as `libomp`.
-- Run `python -m unittest discover -s tests -v` for the numerical checks. See [the workflow](.github/workflows/check.yml) for the Chrome test and platform launch checks. The automated tests use generated inputs and do not fetch participant data.
+- Run `python -m unittest discover -s tests -v` for the numerical checks. See [the workflow](.github/workflows/check.yml) for the Chrome test and platform launch checks. The ordinary automated code and browser tests use generated inputs. The separate hosted-run workflow fetches actual public inputs when requested.
 
 ## Project map
 
