@@ -27,5 +27,7 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - name: Check public download endpoints
+        run: python -u -m validation.probe
       - name: Run on real public 40-subject data
         run: python -u -m validation.real_cohorts --public-40

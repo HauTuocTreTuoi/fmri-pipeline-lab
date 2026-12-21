@@ -122,6 +122,16 @@ def main():
                 status = getattr(response, "status_code", None)
                 if status is not None:
                     row["http_status"] = int(status)
+                msg = str(exc).lower()
+                row["download_diagnostic"] = next((label for token, label in (
+                    ("not a gzip", "invalid gzip response"),
+                    ("unknown archive", "invalid archive response"),
+                    ("uncompress", "archive extraction failed"),
+                    ("permission", "write permission failed"),
+                    ("ssl", "TLS failed"),
+                    ("http", "HTTP failed"),
+                    ("timed out", "timeout"),
+                    ("file", "expected download file missing")) if token in msg), "unknown download error")
             with (dest / "private.log").open("a", encoding="utf-8") as log:
                 import traceback
                 traceback.print_exc(file=log)
