@@ -55,3 +55,16 @@ Start from the same checkpoint and use identical settings on each computer. Keep
 - [PDE-FIND reference implementation](https://github.com/snagcliffs/PDE-FIND).
 
 The published paper provides methodological background. The Windows and Colab comparison above is from the separate project runs.
+
+
+## Public fMRIPrep experiments (online and local)
+
+The public source directly downloads ADHD-200 preprocessed CIFTI derivatives and phenotype CSVs from the INDI public S3 bucket. The legacy NITRC Nilearn archives returned an HTML anti-bot page to hosted runners, so the public experiment uses an independently documented source. It never substitutes records into a historical checkpoint.
+
+- **40 option.** Balanced 20 control and 20 ADHD records, prioritizing eligible original Nilearn IDs and filling remaining places in sorted ID order. The source manifest reports how many of the original IDs were available.
+- **NYU option.** All labeled NYU records in the public training-release phenotype CSV with at least one available resting CIFTI run passing its available quality flag. The original NYU benchmark used 226 subjects; the actual public count is reported separately.
+- **Signal extraction.** For each participant the first eligible published CIFTI resting run is parcellated on the fsaverage5 cortical mesh (10,242 vertices per hemisphere) using the Schaefer 100-parcel 7-network atlas. Vertex correspondence is matched by hemisphere and vertex number. Parcel means are detrended and standardized, then a group PCA projects all subject time points into 20 components. This is a different dimensionality reduction from the original voxel-level CanICA. No claim of matching original PDE features is made.
+- **Downstream.** The public experiment uses the existing FFT, UMAP, independent XGBoost/sparse derivative fit and SVM validation. Group PCA and UMAP are transductive. Global selection additionally accesses held-out labels; use training-fold selection for exploratory evaluation.
+- **Provenance.** The source manifest includes the atlas annotation Git blob hashes, selected object fingerprint, overlap count and actual cohort size. The raw CIFTI data are downloaded one object at a time, with only private parcel caches retained. Aggregate-only outputs are shared from GitHub Actions; private report exports are available from local or Colab runs.
+
+Data source: [INDI ADHD-200](https://fcon_1000.projects.nitrc.org/indi/adhd200/), [preprocessed repository](https://preprocessed-connectomes-project.org/adhd200/), [Schaefer atlas](https://github.com/ThomasYeoLab/CBIG/tree/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal). Cite the contributing consortium, preprocessing pipeline (fMRIPrep), and Schaefer et al. (2018) for the atlas. See the upstream dataset terms before use.

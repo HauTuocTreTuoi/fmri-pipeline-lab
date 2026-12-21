@@ -24,7 +24,10 @@ def public_scans(update):
     from nilearn.decomposition import CanICA
     from nilearn.maskers import NiftiMapsMasker
     update(2, "Fetching 40 preprocessed scans · see the run log for downloads")
-    ds = fetch_adhd(n_subjects=40, data_dir=str(DATA / "nilearn"))
+    try:
+        ds = fetch_adhd(n_subjects=40, data_dir=str(DATA / "nilearn"))
+    except OSError as exc:
+        raise OSError("Nilearn could not retrieve valid ADHD-40 archives. Choose public derivatives for a new experiment or use the verified historical checkpoint.") from exc
     field = next(k for k in ds.phenotypic.dtype.names if k.lower() == "adhd")
     y = np.asarray(ds.phenotypic[field], dtype=int)
     if len(y) != 40 or set(y) != {0, 1}:

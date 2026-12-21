@@ -6,7 +6,7 @@ const delta = (a,b) => (b>a?"+":"")+(b-a).toFixed(2)+" pp";
 const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const colors = ["#315bea","#0c9a8e","#a0b2d1"];
 const pages = {overview:"Overview",guide:"Walkthrough",experiment:"Experiment",results:"Results",compare:"Compare"};
-const modes = {demo:"Simulated · 40 subjects",scans:"Download 40 scans",roi:"Regional signals",saved:"Windows coefficients",paper:"Paper embedding",paper_saved:"Paper coefficients"};
+const modes = {demo:"Simulated · 40 subjects",scans:"Nilearn 40 scans (upstream)",public:"Public ADHD-200 · fMRIPrep",roi:"Regional signals",saved:"Windows coefficients",paper:"Paper embedding",paper_saved:"Paper coefficients"};
 const names = {all:"All connections",selected:"Selected connections",pde:"PDE model",loo:"PDE · leave-one-out"};
 const terms = ["1","u","uₓ","u·uₓ","uₓₓ","u·uₓₓ"];
 let cohort=40, step=0, runtime=null, page="overview", cfg, report=null, sample=null, current=0, region=0, branch="pde", repeat=0;
@@ -105,7 +105,7 @@ function walkthrough(){
 
 function defaults(){
   const full = runtime?.data.files.includes("roi_"+cohort+".npz");
-  return {cohort,mode:full||cohort===226?"roi":"demo",neighbors:31,distance:.1,seed:42,cutoff:.1136,
+  return {cohort,mode:full?"roi":cohort===226?"public":"demo",neighbors:31,distance:.1,seed:42,cutoff:.1136,
     cost:2.5,selection:"within",folds:5,repeats:1,splitSeed:0,shuffle:cohort===226,terms:"pair",kernel:"rbf"};
 }
 function field(k,label,choices,help="",disabled=false){
@@ -119,7 +119,7 @@ function requirement(){
 }
 function setup(){
  return `<p>Extract the GitHub ZIP into a writable folder. Open <b>Start_Windows.cmd</b> on Windows or run <code>sh Start_macOS_Linux.command</code> on macOS or Linux. Keep the terminal open and use the browser tab it opens.</p>
- <p>The first launch downloads Python and its libraries. Simulated data needs no study files. For both real cohorts, place your original <code>fMRI_Pipeline_Lab.zip</code> beside the launcher and rescan. You can also download the 40 scans from Nilearn in the app.</p>`;
+ <p>The first launch downloads Python and its libraries. Simulated data needs no study files. For both real cohorts, place your original <code>fMRI_Pipeline_Lab.zip</code> beside the launcher and rescan. Public ADHD-200 derivatives can be downloaded automatically for new experiments. The Nilearn scan option depends on upstream access. <a href="https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/actions/workflows/run-pipeline.yml" target="_blank" rel="noreferrer">Run using GitHub Actions ↗</a></p>`;
 }
 function progress(){
  const a=runtime?.runs.find(r=>r.id===(runtime.active||lastRun));
@@ -131,12 +131,13 @@ function progress(){
 function experiment(){
  const m=cfg.mode, fixed=["paper_saved","paper","saved"].includes(m);
  const req=requirement(), missing=req&&!runtime?.data.files.includes(req);
- const choices=cohort===226?{roi:modes.roi,saved:modes.saved}:modes;
+ const choices=cohort===226?{public:modes.public,roi:modes.roi,saved:modes.saved}:modes;
  const runtimeInfo= !runtime?note("<b>Preview mode.</b> Launch the local app to compute new results."+setup()):
    (missing?note("This source needs <code>"+req+"</code>. Place the original study ZIP next to the launcher or in Downloads, then rescan.",true):"")+
    `<div class="row line"><span class="small">${runtime.data.files.length} of 5 local datasets found</span>${btn("Rescan","rescan","","small")}</div>`;
  const help={
    demo:"Generated, correlated time series. This run tests the software and has no scientific interpretation.",
+   public:"Downloads published fMRIPrep CIFTI files from INDI S3. Schaefer parcel averages and PCA give 20 signals. This is a new cohort/preprocessing experiment; it does not reproduce the archived CanICA data.",
    roi:"Start from verified regional time series. Refit UMAP, XGBoost, PDE coefficients and the SVM.",
    saved:"Reuse fixed Windows features. Only the classifier and validation settings apply.",
    scans:"Downloads roughly 2 GB of preprocessed images to this computer. CanICA needs substantial memory and can take hours. Check the dataset terms before starting.",
@@ -162,10 +163,10 @@ function experiment(){
  <label><input type="checkbox" name="shuffle" ${cfg.shuffle?"checked":""}>Shuffle subjects</label></div>`)}
  </div><aside class="sticky stack"><div id="progress" ${progress()?"":"hidden"}>${progress()}</div>
  ${panel("Run plan","Review these settings before starting.",
- `<div class="section">${line("Input",modes[m])}${line("Participants",cohort)}
- ${line("PDE",["paper_saved","saved"].includes(m)?"Saved coefficients":m!=="demo"&&runtime?.data.studyCode?"Local study solver":"Independent solver")}
+ `<div class="section">${line("Input",modes[m])}${line("Participants",m==="public"&&cohort===226?"All eligible public NYU records":cohort)}
+ ${line("PDE",["paper_saved","saved"].includes(m)?"Saved coefficients":m!=="demo"&&m!=="public"&&runtime?.data.studyCode?"Local study solver":"Independent solver")}
  ${line("Evaluation",cfg.repeats+" × "+cfg.folds+" folds")}</div>
- <div class="actions"><button type="submit" class="btn primary" ${!runtime||missing||runtime?.active||busy?"disabled":""}>${runtime?.active?"Running…":m==="scans"?"Download & run →":"Run pipeline →"}</button>${btn("Reset","reset")}</div>
+ <div class="actions"><button type="submit" class="btn primary" ${!runtime||missing||runtime?.active||busy?"disabled":""}>${runtime?.active?"Running…":(m==="scans"||m==="public")?"Download & run →":"Run pipeline →"}</button>${btn("Reset","reset")}</div>
  <p class="small">Results and individual predictions stay in this computer’s <code>runs</code> folder.</p>
  <details><summary>Study settings and export</summary><p>Apply the archived split design with global selection. The starting point stays the same. New fits may differ from the archived results.</p><div class="actions buttonbar">${btn("Apply study settings","legacy","","small")}${btn("Save JSON","settings","","small")}</div></details>`)}
  </aside></div></form>`;
@@ -191,8 +192,9 @@ async function readReport(id){
  let r;
  try{
   r=JSON.parse(await file.text());
-  const {cohort:n,repeats:m}=r.settings;
-  if(![40,226].includes(n)||!Number.isInteger(m)||m<1||m>200||!Array.isArray(r.labels)||r.labels.length!==n||
+  const {cohort:cohortOption,repeats:m,mode}=r.settings;
+  const n=mode==="public"&&cohortOption===226?r.labels?.length:cohortOption;
+  if(![40,226].includes(cohortOption)||!Number.isInteger(n)||n<40||n>226||!Number.isInteger(m)||m<1||m>200||!Array.isArray(r.labels)||r.labels.length!==n||
     !Array.isArray(r.lengths)||r.lengths.length!==n||!r.environment||!r.branches.pde||!r.checksums)throw Error();
   for(const k of Object.keys(r.branches)){
     const b=r.branches[k];
@@ -288,13 +290,13 @@ function results(){
     `<div class="section row"><h2>Archived study results</h2>${selector()}</div>${contrast(STUDY[cohort])}`;
  if(!report)return head+"<p>Opening the most recent report…</p>";
  const r=report,c=r.settings;
- return head+progress()+panel("Run summary",esc(r.solver)+" · "+r.elapsed+" s",
+ return head+progress()+panel("Run summary",esc(r.solver)+" · "+r.labels.length+" participants · "+r.elapsed+" s",
   `<div class="fields"><label>Completed runs<select id="report">${list.map(a=>option(a.id,runLabel(a),r.id)).join("")}</select></label>
   <div class="actions"><a class="btn primary" href="/api/${r.id}/results.zip">Export ZIP ↓</a>${btn("Reuse settings","reuse")}</div></div>`+
-  note((c.mode==="demo"?"<b>Simulated data.</b> These results only test the software. ":"")+(c.selection==="benchmark"?"Global feature selection used held-out labels. ":"")+"Exports contain individual predictions and features. Keep them private.",true)+
+  note((c.mode==="demo"?"<b>Simulated data.</b> These results only test the software. ":c.mode==="public"?"<b>Public derivative experiment.</b> Uses a different cohort/preprocessing from the archived study. ":"")+(c.selection==="benchmark"?"Global feature selection used held-out labels. ":"")+"Exports contain individual predictions and features. Keep them private.",true)+
   table(["Model","Accuracy","Balanced","Leave-one-out"],Object.entries(r.branches).map(([k,v])=>[names[k],pct(v.mean),pct(v.balancedMean),pct(v.loo)]))+
   (c.selection==="within"?'<p class="small">Training-fold selection is repeated within each outer fold. Its separate leave-one-out score is omitted.</p>':"")+
-  `<details><summary>Settings, versions and checksums</summary><pre>${esc(JSON.stringify({settings:c,environment:r.environment,checksums:r.checksums,selectedColumns:r.chosen,innerSelectionCounts:r.foldSizes},null,2))}</pre></details>`)+
+  `<details><summary>Settings, versions and checksums</summary><pre>${esc(JSON.stringify({settings:c,environment:r.environment,source:r.sourceManifest,checksums:r.checksums,selectedColumns:r.chosen,innerSelectionCounts:r.foldSizes},null,2))}</pre></details>`)+
   `<div id="explore">${explore()}</div>`;
 }
 

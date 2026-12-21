@@ -110,7 +110,7 @@ def validate(raw):
     if not isinstance(raw, dict) or set(raw) - DEFAULTS.keys():
         raise ValueError("Unexpected experiment option.")
     c = {**DEFAULTS, **raw}
-    for k, choices in dict(cohort=[40, 226], mode=["roi","paper","saved","paper_saved","scans","demo"],
+    for k, choices in dict(cohort=[40, 226], mode=["roi","paper","saved","paper_saved","scans","demo","public"],
                            selection=["off","benchmark","within"], terms=["pair","six"],
                            kernel=["rbf","linear"], folds=[3,5,10]).items():
         if c[k] not in choices:
@@ -124,8 +124,8 @@ def validate(raw):
             raise ValueError(f"{k} must be between {lo} and {hi}.")
     if type(c["shuffle"]) is not bool or (not c["shuffle"] and c["repeats"] != 1):
         raise ValueError("Repeats require shuffled folds.")
-    if c["cohort"] == 226 and c["mode"] not in ("roi","saved"):
-        raise ValueError("NYU requires the local regional or feature checkpoint.")
+    if c["cohort"] == 226 and c["mode"] not in ("roi","saved","public"):
+        raise ValueError("NYU requires public derivatives or the local regional or feature checkpoint.")
     if c["selection"] == "within" and c["repeats"] > 10:
         raise ValueError("Choose at most 10 repeats for training-fold selection.")
     return c
