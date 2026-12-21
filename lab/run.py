@@ -28,9 +28,9 @@ def run(folder, settings, update):
     n, mode = c["cohort"], c["mode"]
     update(1, "Checking local study files")
     ready = discover()
-    verified = ready["studyCode"] and mode != "demo"
-    b, tiles, source = None, None, {}
-    if mode in ("roi", "scans", "demo"):
+    verified = ready["studyCode"] and mode not in ("demo", "public")
+    b, tiles, source, manifest = None, None, {}, {}
+    if mode in ("roi", "scans", "demo", "public"):
         if mode == "roi":
             name = f"roi_{n}.npz"
             with np.load(checkpoint(name), allow_pickle=False) as d:
@@ -39,6 +39,11 @@ def run(folder, settings, update):
             source[name] = HASHES[name]
         elif mode == "scans":
             b, y = public_scans(update)
+        elif mode == "public":
+            from .public_data import public_regions
+            b, y, manifest = public_regions(n, update)
+            source["public_fmriprep"] = manifest["dataset_fingerprint"]
+            n = len(y)
         else:
             b, y = synthetic()
         update(16, "Computing regional connectivity")
@@ -62,6 +67,8 @@ def run(folder, settings, update):
         solver = "Local study solver" if verified else "Independent solver"
         pde, tiles = surfaces(smoothed, n, verified, folder, update)
     y = np.asarray(y).ravel().astype(int)
+    if np.min(np.bincount(y, minlength=2)) < c["folds"]:
+        raise ValueError("Too few participants per class for the chosen number of folds.")
     pde = np.asarray(pde).real.astype(float)
     if (len(y) != n or set(y) != {0, 1} or pde.shape != (n, 6) or
             cbc.shape != (n, 210) or not all(np.isfinite(x).all() for x in [cbc, pde])):
@@ -96,7 +103,7 @@ def run(folder, settings, update):
             fingerprint.update(np.ascontiguousarray(block, dtype="<f8").tobytes())
     else:
         fingerprint.update(source[name].encode("ascii"))
-    result.update(inputDigest=fingerprint.hexdigest(), settings=c, solver=solver, checksums=source, environment=env,
+    result.update(inputDigest=fingerprint.hexdigest(), sourceManifest=manifest, settings=c, solver=solver, checksums=source, environment=env,
                   id=folder.name, lengths=lengths.tolist(), labels=y.tolist(),
                   coefficients=pde.tolist(), elapsed=round(time.monotonic()-start, 2))
     write(folder / "report.json", result)

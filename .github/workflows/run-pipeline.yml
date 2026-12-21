@@ -1,0 +1,84 @@
+name: Run fMRI pipeline
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Public real data or simulated software test'
+        type: choice
+        options: [public, demo]
+        default: public
+      cohort:
+        description: '40 = balanced ADHD-200; 226 = eligible public NYU (actual count reported)'
+        type: choice
+        options: ['40', '226']
+        default: '40'
+      platform:
+        description: 'GitHub-hosted machine'
+        type: choice
+        options: [ubuntu-latest, windows-latest]
+        default: ubuntu-latest
+      selection:
+        description: 'Model selection (within = training folds; benchmark = historical global)'
+        type: choice
+        options: [within, off, benchmark]
+        default: within
+      repeats:
+        description: 'Number of stratified evaluations; 1–10 with within selection'
+        type: number
+        default: 1
+      seed:
+        description: 'UMAP random seed'
+        type: number
+        default: 42
+      neighbors:
+        description: 'UMAP neighbors'
+        type: number
+        default: 31
+  push:
+    branches: ['validation/real-cohorts']
+    paths: ['.github/workflows/run-pipeline.yml', 'lab/public_data.py', 'lab/batch.py', 'lab/run.py']
+permissions:
+  contents: read
+jobs:
+  run:
+    name: Experiment (${{ matrix.profile }})
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["manual"]' || '["40-linux","40-windows","nyu-linux","nyu-windows"]') }}
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.platform || (endsWith(matrix.profile, 'windows') && 'windows-latest' || 'ubuntu-latest') }}
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+      LAB_SOURCE: ${{ inputs.source || 'public' }}
+      LAB_COHORT: ${{ inputs.source == 'demo' && '40' || inputs.cohort || (startsWith(matrix.profile, '40') && '40' || '226') }}
+      LAB_SELECTION: ${{ inputs.selection || 'within' }}
+      LAB_REPEATS: ${{ inputs.repeats || 1 }}
+      LAB_SEED: ${{ inputs.seed || 42 }}
+      LAB_NEIGHBORS: ${{ inputs.neighbors || 31 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run experiment
+        shell: bash
+        run: |
+          python -u -m lab.batch --source "$LAB_SOURCE" --cohort "$LAB_COHORT" --selection "$LAB_SELECTION" --repeats "$LAB_REPEATS" --seed "$LAB_SEED" --neighbors "$LAB_NEIGHBORS" --summary-dir public-results
+      - name: Publish aggregate summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f public-results/summary.md ]; then cat public-results/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aggregate-${{ matrix.profile }}
+          path: public-results/summary.*
+          if-no-files-found: warn
