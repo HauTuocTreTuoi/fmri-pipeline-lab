@@ -74,7 +74,7 @@ def main():
                 s += ["| " + key + " | " + " | ".join(fmt(values[k]) for k in ("mean","balancedMean","loo"))+" |"]
         if status.get("error"):
             s += ["", status["error"]]
-        s += ["", "Public derivative results are separate from the archived study. Group-level feature learning can use all subjects. Historical global selection uses held-out labels. Research and teaching only.",
+        s += ["", "The JSON summary records settings, runtime libraries, input and split fingerprints for comparison.", "", "Public derivative results are separate from the archived study. Group-level feature learning can use all subjects. Historical global selection uses held-out labels. Research and teaching only.",
               "", "This summary omits all participant-level arrays, labels and predictions."]
         (target / "summary.md").write_text("\n".join(s)+"\n", encoding="utf-8")
 
@@ -95,6 +95,7 @@ def main():
         status.update(status="completed", subjects=len(r["labels"]), adhd=sum(r["labels"]),
                       frames=sum(r["lengths"]), solver=r["solver"], elapsed=r["elapsed"],
                       environment=r["environment"], source_manifest=r.get("sourceManifest", {}),
+                      input_digest=r["inputDigest"], split_digest=r["splitDigest"],
                       scores={k: {a: v[a] for a in ("mean","balancedMean","loo")}
                               for k,v in r["branches"].items()})
         write(folder / "state.json", dict(state="complete", percent=100, message="Results ready"))

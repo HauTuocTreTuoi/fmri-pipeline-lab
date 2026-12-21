@@ -58,7 +58,7 @@ jobs:
       LAB_COHORT: ${{ inputs.source == 'demo' && '40' || inputs.cohort || (startsWith(matrix.profile, '40') && '40' || '226') }}
       LAB_SELECTION: ${{ inputs.selection || 'within' }}
       LAB_REPEATS: ${{ inputs.repeats || 1 }}
-      LAB_SEED: ${{ inputs.seed || 42 }}
+      LAB_SEED: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.seed) || '42' }}
       LAB_NEIGHBORS: ${{ inputs.neighbors || 31 }}
     steps:
       - uses: actions/checkout@v4

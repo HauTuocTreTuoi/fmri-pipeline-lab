@@ -4,6 +4,24 @@ Explore how fMRI signals become ADHD classification features, then compare predi
 
 **[Download the app as a ZIP](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/archive/refs/heads/main.zip)** · [See automatic checks](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/actions) · [Read the research notes](METHODS.md)
 
+## Run online from GitHub
+
+**[Open the hosted Colab notebook](https://colab.research.google.com/github/HauTuocTreTuoi/fmri-pipeline-lab/blob/main/Run_fMRI_Lab.ipynb)** — choose a data source and run the setup and experiment cells. The public mode downloads data automatically; the historical modes accept the original ZIP in your private Colab runtime.
+
+**[GitHub Actions — Run fMRI pipeline](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/actions/workflows/run-pipeline.yml)** — run on a hosted Windows or Linux machine. To start your own run with an ordinary GitHub account:
+
+1. Fork this repository. Open **Actions**, enable workflows in the fork if prompted, and select **Run fMRI pipeline**.
+2. Select **Run workflow**. Choose public actual data or simulated data, the 40/NYU cohort option, platform, seed, neighbors, and validation settings.
+3. Open the completed run. Its summary shows the actual cohort size and model accuracy. Download the aggregate summary artifact if needed.
+
+Only aggregate reports are uploaded by GitHub Actions. Public inputs and individual outputs are held on the temporary runner and are excluded from the repository and artifact. The 40 public experiment uses balanced labels; the NYU public experiment uses the eligible labeled NYU release, with its actual count reported. Neither is a guaranteed match to the archived study.
+
+The local and Colab command-line entry point also accepts the original study checkpoints. For example, after installing dependencies and placing the study ZIP beside the repo:
+~~~bash
+python -m lab.batch --source saved --cohort 40 --selection benchmark
+python -m lab.batch --source saved --cohort 226 --selection benchmark --repeats 200
+~~~
+
 ## First run
 
 Extract the ZIP into a writable folder. For participant data, choose a private location outside shared or synced folders.
@@ -29,7 +47,8 @@ To compare **different computers**, extract both results ZIPs and select each `r
 | --- | --- | --- |
 | Windows and Colab study summaries | Yes | View aggregate results for 40 and 226 participants. No individual records are present. |
 | Simulated signals | Generated on demand | Tests the workflow from 20 regional signals through classification. |
-| 40 preprocessed scans | Available from the app | Select **Download 40 scans** and **Download & run**. Nilearn downloads the images, confounds and labels from its upstream source. Allow several GB of disk space, internet access and time for CanICA. Review the [dataset information](https://nilearn.github.io/stable/modules/description/adhd.html) first. |
+| Public ADHD-200 fMRIPrep derivatives | Automatically downloaded | Choose **Public ADHD-200 · fMRIPrep** in either cohort. Uses public resting CIFTI files, Schaefer cortical parcels, and group PCA. New experiment with different preprocessing and potentially different subjects. |
+| 40 preprocessed scans | Upstream availability required | Select **Download 40 scans** and **Download & run**. Nilearn downloads the images, confounds and labels from its upstream source. In our cloud tests NITRC returned a browser challenge instead of the archive. Choose public derivatives or use your verified regional checkpoint if that persists. Allow several GB of disk space, internet access and time for CanICA. Review the [dataset information](https://nilearn.github.io/stable/modules/description/adhd.html) first. |
 | Original regional signals and saved features | Separate study package | Both cohorts, including the 226-participant NYU cohort, are available to users with the earlier local study ZIP. |
 | Paper embedding and coefficients | Separate study package | The 40-subject checkpoint options skip selected modeling stages. |
 

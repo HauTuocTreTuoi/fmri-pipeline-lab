@@ -28,3 +28,4 @@ build/
 engine/
 fMRI_Pipeline_Lab/
 *.mat
+public-results/

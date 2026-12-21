@@ -22,10 +22,14 @@ S3 = "https://fcp-indi.s3.amazonaws.com/"
 ROOT = "data/Projects/ADHD200/"
 PHENO = ROOT + "RawDataBIDS/"
 DERIV = ROOT + "Outputs/fmriprep/fmriprep/"
-ATLAS_URL = ("https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/"
-             "stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/"
-             "Parcellations/HCP/fslr32k/cifti/Schaefer2018_100Parcels_7Networks_order.dlabel.nii")
-ATLAS_BLOB = "28ba2234e9d6f43a294368b15a11b45acb82413e"
+ATLAS_BASE = ("https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/"
+              "stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/"
+              "Parcellations/FreeSurfer5.3/fsaverage5/label/")
+ATLAS_FILES = {
+    "lh": "463acda4f6c3ae5db4efe1dc03a07d8c95e4c90a",
+    "rh": "9ff340896e1766c86d8b7ea680a5a0110654477c",
+}
+ATLAS_BLOB = "".join(ATLAS_FILES.values())
 
 
 def fetch(url, limit=10_000_000):
@@ -143,19 +147,31 @@ def select(n, update):
     return selected, len(set(s[0] for s in selected) & original)
 
 
-def atlas_lookup(path):
-    import nibabel as nib
+def atlas_lookup(cache):
+    """Read pin-verified Schaefer FreeSurfer fsaverage5 annotations."""
     import numpy as np
-    img = nib.load(str(path))
-    labels = np.asarray(img.dataobj).ravel().astype(int)
-    axis = img.header.get_axis(1)
+    from nibabel.freesurfer.io import read_annot
     lookup = {}
-    for name, index, brain in axis.iter_structures():
-        if name in ("CIFTI_STRUCTURE_CORTEX_LEFT", "CIFTI_STRUCTURE_CORTEX_RIGHT"):
-            a = np.zeros(brain.nvertices[name], dtype=int)
-            a[brain.vertex] = labels[index]
-            lookup[name] = a
-    if len(lookup) != 2 or set(np.concatenate(list(lookup.values()))) - set(range(101)):
+    offset = 0
+    for h, side in (("lh", "LEFT"), ("rh", "RIGHT")):
+        name = h + ".Schaefer2018_100Parcels_7Networks_order.annot"
+        path = cache / name
+        payload = path.read_bytes() if path.is_file() else fetch(ATLAS_BASE + name)
+        blob = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
+        if blob != ATLAS_FILES[h]:
+            raise ValueError("Schaefer atlas checksum mismatch.")
+        if not path.is_file():
+            path.write_bytes(payload)
+        labels, _, names = read_annot(str(path))
+        indices = [i for i, label in enumerate(names) if label.startswith(b"7Networks_")]
+        if len(labels) != 10242 or len(indices) != 50:
+            raise ValueError("Unexpected fsaverage5 Schaefer atlas labels.")
+        a = np.zeros(len(labels), dtype=int)
+        for i, k in enumerate(indices):
+            a[labels == k] = offset + i + 1
+        offset += len(indices)
+        lookup["CIFTI_STRUCTURE_CORTEX_" + side] = a
+    if set(np.concatenate(list(lookup.values()))) != set(range(101)):
         raise ValueError("Atlas does not have the expected cortical parcel labels.")
     return lookup
 
@@ -229,18 +245,11 @@ def public_regions(n, update):
     import numpy as np
     from sklearn.decomposition import PCA
     from .config import DATA
-    cache = DATA / "public-cifti-v1"
+    cache = DATA / "public-cifti-fsaverage5-v2"
     cache.mkdir(parents=True, exist_ok=True)
     update(2, "Reading public ADHD-200 phenotypes and available fMRIPrep runs")
     selected, overlap = select(n, update)
-    atlas_path = cache / "schaefer100.dlabel.nii"
-    payload = atlas_path.read_bytes() if atlas_path.is_file() else fetch(ATLAS_URL)
-    blob = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
-    if blob != ATLAS_BLOB:
-        raise ValueError("Schaefer atlas checksum mismatch.")
-    if not atlas_path.is_file():
-        atlas_path.write_bytes(payload)
-    lookup = atlas_lookup(atlas_path)
+    lookup = atlas_lookup(cache)
     update(3, f"Downloading and extracting public cortical parcels · {len(selected)} eligible subjects")
     blocks = []
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -258,7 +267,8 @@ def public_regions(n, update):
         "source": "ADHD-200 INDI public S3 fMRIPrep CIFTI derivatives",
         "source_url": S3 + DERIV,
         "method": "Schaefer 100 cortical parcel means, linear detrend, per-parcel z-score, group PCA to 20",
-        "atlas_git_blob": ATLAS_BLOB,
+        "atlas_mesh": "fsaverage5 (10242 vertices per hemisphere)",
+        "atlas_git_blobs": ATLAS_FILES,
         "selection": ("Balanced 20/20; prefer original Nilearn IDs when available, fill in sorted ID order"
                       if n == 40 else "All labeled NYU training-release records with eligible public CIFTI"),
         "nilearn_id_overlap": overlap,
