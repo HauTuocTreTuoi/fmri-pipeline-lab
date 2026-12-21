@@ -1,0 +1,47 @@
+name: Public data source discovery
+on:
+  push:
+    branches: ['validation/real-cohorts']
+    paths: ['.github/workflows/source-discovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Identify official public sources
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.parse, urllib.error, xml.etree.ElementTree as ET
+          import re
+          root = 'data/Projects/ADHD200/'
+          def ls(p):
+              params = urllib.parse.urlencode({'list-type':'2','prefix':p,'delimiter':'/','max-keys':50})
+              try:
+                  with urllib.request.urlopen('https://fcp-indi.s3.amazonaws.com/?'+params,timeout=15) as r:
+                      t=ET.fromstring(r.read())
+                  prefixes=[x.text for x in t.findall('.//{*}CommonPrefixes/{*}Prefix')]
+                  files=[x.text for x in t.findall('.//{*}Contents/{*}Key')]
+                  print('LIST',p,'dirs',prefixes,'files',files[:12])
+                  return prefixes
+              except Exception as e:
+                  print('LIST',p,type(e).__name__,str(e)[:120])
+                  return []
+          ps=ls(root)
+          for p in ps:
+              if any(k in p.lower() for k in ['output','preproc','deriv','phenotyp','rawdata']):
+                  out=ls(p)
+                  for sub in out:
+                      if any(k in sub.lower() for k in ['athena','niak','/nyu/','preproc']):
+                          ls(sub)
+          for url in ['https://www.nitrc.org/frs/download.php/7781/adhd40_metadata.tgz','https://www.nitrc.org/frs/?group_id=728']:
+              try:
+                  with urllib.request.urlopen(url,timeout=20) as r:
+                      msg=r.read(16384)
+                      title=re.search(br'<title[^>]*>(.*?)</title>',msg, re.I|re.S)
+                      print('NITRC',r.status,r.headers.get('content-type'),'title',title.group(1).decode('utf-8','replace')[:120] if title else None)
+              except Exception as e: print('NITRC',type(e).__name__)
+          PY
