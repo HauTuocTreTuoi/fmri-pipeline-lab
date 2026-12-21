@@ -79,7 +79,7 @@ def main():
         (target / "summary.md").write_text("\n".join(s)+"\n", encoding="utf-8")
 
     def update(percent, message):
-        if percent // 5 != stage[0] // 5:
+        if percent in (1, 2, 3, 15, 16) or percent // 5 != stage[0] // 5:
             # In a public job, avoid filenames, URLs and participant information.
             print(f"Progress: {percent}%", file=out, flush=True)
         stage[0] = percent
@@ -110,10 +110,17 @@ def main():
                "Use the verified local checkpoint or try again later."
                if c["mode"] in ("public","scans") and stage[0] < 16 else
                f"The experiment stopped at {stage[0]}% ({type(exc).__name__}).")
-        status.update(status="failed", error=msg)
+        trace = traceback.extract_tb(exc.__traceback__)
+        # Report only safe Python locations and a fixed internal error message.
+        diagnostic = {"type": type(exc).__name__, "stage": stage[0],
+                      "location": [(Path(t.filename).name, t.name, t.lineno) for t in trace[-4:]]}
+        if trace and Path(trace[-1].filename).name == "public_data.py" and type(exc) is ValueError:
+            diagnostic["detail"] = str(exc)[:250]
+        status.update(status="failed", error=msg, diagnostic=diagnostic)
         write(folder / "state.json", dict(state="failed", percent=stage[0], message=msg))
         publish()
         print(msg, flush=True)
+        print("DIAGNOSTIC", json.dumps(diagnostic), flush=True)
         if target is None:
             print("Private log:", folder / "run.log")
         return 1
