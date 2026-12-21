@@ -2,7 +2,7 @@
 
 Explore how fMRI signals become ADHD classification features, then compare predictions across runs. Includes a seven-step walkthrough, a Windows–Colab comparison for two cohorts, and a local Python runner. For research and teaching only.
 
-**[Download the app as a ZIP](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/archive/refs/heads/main.zip)** · [See automatic checks](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/actions) · [Read the research notes](METHODS.md)
+**[Download the app as a ZIP](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/archive/refs/heads/main.zip)** · [See automatic checks](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/actions) · [Read the research notes](METHODS.md) · [Hosted real-data validation](VALIDATION.md)
 
 ## Run online from GitHub
 
