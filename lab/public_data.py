@@ -174,7 +174,7 @@ def parcel_series(path, lookup):
             continue
         lut = lookup[structure]
         if len(lut) != brain.nvertices[structure]:
-            raise ValueError("Public CIFTI mesh differs from the atlas mesh.")
+            raise ValueError(f"Public CIFTI mesh vertex counts: data={brain.nvertices[structure]}, atlas={len(lut)}.")
         labels = lut[brain.vertex]
         cortex = data[:, index]
         for k in np.unique(labels):
