@@ -37,6 +37,13 @@ jobs:
                   for sub in out:
                       if any(k in sub.lower() for k in ['athena','niak','/nyu/','preproc']):
                           ls(sub)
+          for product in ['denoise','cpac','fmriprep','Resources']:
+              prefix = root+('Resources/' if product=='Resources' else 'Outputs/'+product+'/')
+              dirs=ls(prefix)
+              for sub in dirs[:3]:
+                  second=ls(sub)
+                  for sub2 in second[:2]:
+                      ls(sub2)
           for url in ['https://www.nitrc.org/frs/download.php/7781/adhd40_metadata.tgz','https://www.nitrc.org/frs/?group_id=728']:
               try:
                   with urllib.request.urlopen(url,timeout=20) as r:
