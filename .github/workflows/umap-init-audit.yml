@@ -1,0 +1,38 @@
+name: UMAP initialization reproducibility
+on:
+  push:
+    branches: ["diagnostics/umap-init-fix"]
+    paths: ["lab/umap_init_audit.py", ".github/workflows/umap-init-audit.yml"]
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_CORETYPE: HASWELL
+      NUMBA_CPU_NAME: generic
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: lscpu | grep -E 'Model name|Vendor ID|Architecture'
+      - run: python -u -m lab.umap_init_audit --private-dir "$RUNNER_TEMP/init-private" --summary-dir init-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: init-audit-${{ matrix.replica }}
+          path: init-results/*.json
+          if-no-files-found: warn
