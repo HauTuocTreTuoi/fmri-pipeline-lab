@@ -1,0 +1,40 @@
+name: Temporal 2000 balanced fMRI development configurations
+on:
+  push:
+    branches: [diagnostics/temporal-2000-balanced]
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [acf-spectral, increments-lagged, dynamic, event-hybrid]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      TEST_SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Abort if the user-requested start time has not arrived
+        shell: bash
+        run: '[[ "$(date -u +%s)" -ge "$(date -u -d "2026-12-22 08:00:00 UTC" +%s)" ]]'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - run: lscpu
+      - run: python -m pip install -r requirements.txt
+      - if: matrix.shard == 'acf-spectral'
+        run: python -u -m lab.temporal_2000 --synthetic-check
+      - name: Run frozen temporal and balanced-pair screening
+        run: python -u -m lab.temporal_2000 --shard "$TEST_SHARD" --private-cache "$RUNNER_TEMP/public-temporal-private" --summary-dir temporal-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: temporal-2000-${{ matrix.shard }}
+          path: temporal-results/
+          if-no-files-found: error
