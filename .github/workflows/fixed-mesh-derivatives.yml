@@ -1,0 +1,78 @@
+name: Fixed-mesh PDE derivative audit
+on:
+  push:
+    branches: [diagnostics/fixed-mesh-derivatives]
+    paths:
+      - '.github/workflows/fixed-mesh-derivatives.yml'
+      - 'lab/fixed_mesh_derivatives.py'
+      - 'lab/fixed_mesh_compare.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      AUDIT_RUNNER: ${{ matrix.os }}
+      NUMBA_CPU_NAME: generic
+      NUMBA_NUM_THREADS: "1"
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      BLIS_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Record actual CPU
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cpu=$(powershell -NoProfile -Command '(Get-CimInstance Win32_Processor).Name | Select-Object -First 1' | tr -d '\r')
+          else
+            cpu=$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')
+          fi
+          printf 'AUDIT_CPU=%s\n' "$cpu" >> "$GITHUB_ENV"
+      - run: python -m pip install -r requirements.txt
+      - name: Freeze edge-rounded meshes and compare derivative interventions
+        shell: bash
+        run: |
+          python -u -m lab.fixed_mesh_derivatives --private-dir "$RUNNER_TEMP/public-fmri-private" --summary-dir mesh-summary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixed-mesh-${{ matrix.os }}
+          path: mesh-summary/summary.json
+          if-no-files-found: error
+          retention-days: 5
+  compare:
+    needs: replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fixed-mesh-*
+          path: aggregate-input
+      - run: python -u -m lab.fixed_mesh_compare aggregate-input mesh-aggregate/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-real-mesh-summary
+          path: mesh-aggregate/summary.json
+          if-no-files-found: error
+          retention-days: 5
