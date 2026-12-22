@@ -1,0 +1,73 @@
+name: Strict CPU arithmetic comparison
+on:
+  push:
+    branches: ['experiment/deterministic-arithmetic-v1']
+    paths:
+      - 'lab/deterministic_audit.py'
+      - 'lab/model.py'
+      - '.github/workflows/deterministic-arithmetic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: CPU replica ${{ matrix.replica }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        replica: [1, 2, 3, 4]
+    env:
+      AUDIT_REPLICA: ${{ matrix.replica }}
+      PYTHONUTF8: '1'
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - name: Install pinned dependencies
+        id: install
+        run: python -m pip install -r requirements.txt
+      - name: Record allocated CPU
+        run: lscpu | grep -E 'Model name|Architecture|Vendor ID'
+      - name: Matched native and strict public-40 recomputations
+        run: python -u -m lab.deterministic_audit --cohort 40 --private-dir "$RUNNER_TEMP/arith-private" --summary-dir audit-results
+      - name: Strict public NYU recomputation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.replica != 4 }}
+        run: python -u -m lab.deterministic_audit --cohort 226 --strict-only --private-dir "$RUNNER_TEMP/arith-private" --summary-dir audit-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strict-arithmetic-${{ matrix.replica }}
+          path: audit-results/*.json
+          if-no-files-found: warn
+  compare:
+    name: Compare CPU fingerprints
+    needs: audit
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: strict-arithmetic-*
+          path: collected-aggregate
+      - name: Compare fingerprints and predictions
+        run: |
+          python -u -m lab.deterministic_audit --mode compare --private-dir collected-aggregate --summary-dir comparison
+          cat comparison/comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-cpu-comparison
+          path: comparison/*
