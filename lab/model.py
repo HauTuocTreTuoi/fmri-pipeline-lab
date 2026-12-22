@@ -111,8 +111,8 @@ def grid(z):
     return model.predict(q).reshape(n, n).astype(float), dx
 
 
-def independent_fit(surface, dx, *, return_dense=False):
-    """Local derivatives and sparse ridge; optionally return the first, dense solve."""
+def independent_library(surface, dx):
+    """Local derivatives and fixed within-subject fitting partition."""
     from scipy.signal import savgol_filter
     width = max(3, len(surface) // 10)
     inside = np.s_[width:-width, width:-width]
@@ -126,6 +126,12 @@ def independent_fit(surface, dx, *, return_dense=False):
     a = np.column_stack((np.ones(len(u)), u, ux, u*ux, uxx, u*uxx))
     order = np.random.default_rng(0).permutation(len(y))
     train, test = np.split(order, [int(.9*len(y))])
+    return a, y, train, test
+
+
+def independent_fit(surface, dx, *, return_dense=False):
+    """Local derivatives and sparse ridge; optionally return the first dense solve."""
+    a, y, train, test = independent_library(surface, dx)
     scale = np.maximum(np.linalg.norm(a[train], ord=1, axis=0), 1e-14)
     x = a / scale
     gram, rhs = x[train].T @ x[train], x[train].T @ y[train]
