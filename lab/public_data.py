@@ -259,6 +259,8 @@ def public_regions(n, update):
                    f"Public cortical parcel extraction · {i+1} of {len(selected)}")
     update(15, "Projecting 100 standardized cortical parcels into 20 shared principal components")
     combined = np.vstack(blocks)
+    parcels_le = np.ascontiguousarray(combined.astype(combined.dtype.newbyteorder("<"), copy=False))
+    parcels_hash = hashlib.sha256(json.dumps([parcels_le.dtype.str, parcels_le.shape], separators=(",", ":")).encode() + b"\0" + parcels_le.tobytes()).hexdigest()
     z = PCA(n_components=20, svd_solver="full").fit_transform(combined).astype(np.float32)
     lengths = list(map(len, blocks))
     b = list(np.split(z, np.cumsum(lengths)[:-1]))
@@ -273,6 +275,7 @@ def public_regions(n, update):
                       if n == 40 else "All labeled NYU training-release records with eligible public CIFTI"),
         "nilearn_id_overlap": overlap,
         "eligible_subjects": len(y),
+        "raw_parcels_sha256": parcels_hash,
         "dataset_fingerprint": hashlib.sha256(json.dumps(selected, separators=(",", ":")).encode()).hexdigest(),
     }
     return b, y, manifest

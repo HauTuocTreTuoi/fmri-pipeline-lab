@@ -140,8 +140,18 @@ def main():
         config.DATA.mkdir(parents=True,exist_ok=True)
         b,y,manifest=public_data.public_regions(40,quiet)
         lengths=np.array(list(map(len,b)))
+    provenance = {
+        "source": manifest["source"],
+        "dataset_fingerprint": manifest.get("dataset_fingerprint"),
+        "raw_parcels": manifest.get("raw_parcels_sha256"),
+        "signals": exact_digest(np.vstack(b)),
+        "filtered": exact_digest(np.vstack([model.lowpass(x,C) for x in b])),
+        "labels": exact_digest(np.asarray(y, dtype=np.int64)),
+        "lengths": exact_digest(np.asarray(lengths, dtype=np.int64)),
+        "subjects": len(y),
+    }
     cbc=ConnectivityMeasure(kind="correlation",vectorize=True).fit_transform(b)
-    out={"environment":environment(),"manifest":manifest,"signals":hash_array(np.vstack(b)),
+    out={"environment":environment(),"manifest":manifest,"input_provenance":provenance,"signals":hash_array(np.vstack(b)),
          "filtered":hash_array(np.vstack([model.lowpass(x,C) for x in b])),"labels":hash_array(y),"profiles":{}}
     orig=umap.UMAP
     origfit=orig.fit
@@ -229,7 +239,7 @@ def main():
         epochs = stage.get("training_epochs", [])
         summary = {k:v for k,v in stage.items() if k != "training_epochs"}
         print("TRACE_SUMMARY", json.dumps({"profile":init,"seed":args.seed,"fft_rule":args.fft_rule,"dataset":args.dataset,"environment":out["environment"],
-            "curve_ieee754":out["curve_ieee754"],"split":split,"hashes":summary,
+            "curve_ieee754":out["curve_ieee754"],"split":split,"input_provenance":provenance,"hashes":summary,
             "scores":sc,"pde_oof":out["profiles"][init]["pde_oof"],"epochs":len(epochs)}), flush=True)
         (args.summary_dir/"optimizer-audit.json").write_text(json.dumps(out,indent=2))
 if __name__=="__main__":

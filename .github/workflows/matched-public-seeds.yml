@@ -1,0 +1,57 @@
+name: Matched fMRI public-derivative expansion
+on:
+  push:
+    branches: [diagnostics/matched-public-seeds]
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+      VECLIB_MAXIMUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - name: Record hardware
+        shell: bash
+        run: |
+          if [[ "$(uname -s)" == Darwin ]]; then
+            sysctl -n hw.model machdep.cpu.brand_string
+            echo "AUDIT_CPU=$(sysctl -n machdep.cpu.brand_string)" >> "$GITHUB_ENV"
+          else
+            lscpu
+            echo "AUDIT_CPU=$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')" >> "$GITHUB_ENV"
+            if [[ "$(uname -m)" == x86_64 ]]; then echo 'OPENBLAS_CORETYPE=HASWELL' >> "$GITHUB_ENV"; fi
+          fi
+          uname -a
+      - name: Ensure XGBoost OpenMP runtime is available on macOS
+        if: runner.os == 'macOS'
+        run: brew list --versions libomp || brew install libomp
+      - run: python -m pip install -r requirements.txt
+      - name: Run all predefined seed and cutoff pairs
+        shell: bash
+        run: |
+          for seed in 42 43 44; do
+            for rule in floor ceil; do
+              python -u -m lab.umap_epoch_trace --dataset public --profile reference --seed "$seed" --fft-rule "$rule" --private-dir "$RUNNER_TEMP/public-fmri-private" --summary-dir "matched-results/$seed/$rule"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-public-${{ matrix.os }}
+          path: matched-results/**/*.json
+          if-no-files-found: warn
