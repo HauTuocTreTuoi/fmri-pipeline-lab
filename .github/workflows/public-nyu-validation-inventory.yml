@@ -1,0 +1,62 @@
+name: Public NYU subject-disjoint validation inventory
+on:
+  push:
+    branches: [diagnostics/public-nyu-validation-inventory]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - run: python -m pip install -r requirements.txt
+      - name: Reconcile public metadata and derivative objects without loading images
+        shell: bash
+        run: |
+          python -u - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          from lab import public_data
+
+          def digest(items):
+              return hashlib.sha256(json.dumps(items, separators=(",", ":")).encode()).hexdigest()
+
+          development, _ = public_data.select(40, lambda *_: None)
+          nyu, _ = public_data.select(226, lambda *_: None)
+          dev_ids = {row[0] for row in development}
+          nyu_ids = {row[0] for row in nyu}
+          if len(dev_ids) != 40 or len(nyu_ids) != len(nyu):
+              raise RuntimeError("Duplicate or unexpected cohort IDs")
+          retained = [row for row in nyu if row[0] not in dev_ids]
+          retained_ids = {row[0] for row in retained}
+          if dev_ids & retained_ids:
+              raise RuntimeError("Validation inventory overlaps development subjects")
+          counts = [sum(row[1] == label for row in retained) for label in (0, 1)]
+          report = {
+              "source": "Public ADHD-200 INDI NYU phenotypes plus fMRIPrep CIFTI listings",
+              "status": "metadata_inventory_only_no_pixels_or_model_scores",
+              "eligible_before_exclusion": len(nyu_ids),
+              "excluded_development_overlap": len(dev_ids & nyu_ids),
+              "validation_candidate_n": len(retained),
+              "validation_class_counts_control_adhd": counts,
+              "development_fingerprint": digest(development),
+              "inventory_fingerprint": digest(retained),
+              "subject_disjoint": True,
+              "adequate_for_prespecified_holdout": len(retained) > 40 and min(counts) >= 15,
+              "limitations": "Same underlying public archive; new subject IDs, not proven new site. Actual file integrity and subgroup generalization not tested.",
+          }
+          out = Path("validation-inventory/summary.json")
+          out.parent.mkdir(exist_ok=True)
+          out.write_text(json.dumps(report, indent=2))
+          print("NYU_INVENTORY_SUMMARY", json.dumps(report), flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyu-validation-inventory-aggregate
+          path: validation-inventory/summary.json
+          if-no-files-found: error
