@@ -61,12 +61,18 @@ def lowpass(x, c):
     return np.fft.irfft(spec, n=n, axis=0)
 
 
-def embed(b, c, update):
+def embed(b, c, update, *, curve=None, observe=None):
     from umap import UMAP
     update(17, "Filtering each regional signal")
     filtered = [lowpass(x, c) for x in b]
+    # Explicit reference curve is optional; existing runs keep their original behavior.
+    if curve is not None and c["distance"] != 0.1:
+        raise ValueError("The v1 reference curve is defined only for min_dist=0.1, spread=1.0.")
+    kwargs = {} if curve is None else {"a": curve[0], "b": curve[1]}
     model = UMAP(n_neighbors=c["neighbors"], min_dist=c["distance"],
-                 random_state=c["seed"], n_components=2, n_jobs=1)
+                 random_state=c["seed"], n_components=2, n_jobs=1, **kwargs)
+    if observe is not None:
+        observe("filtered", np.vstack(filtered))
     update(20, "Fitting a shared UMAP · first run compiles numerical kernels")
     if c["cohort"] == 40:
         model.fit(np.vstack(filtered))
@@ -77,6 +83,12 @@ def embed(b, c, update):
     else:
         emb = model.fit_transform(np.vstack(filtered))
         embedding = np.split(emb, np.cumsum(list(map(len, b)))[:-1])
+    if observe is not None:
+        observe("curve", np.asarray([model._a, model._b], dtype=np.float64))
+        observe("graph_indices", model.graph_.indices)
+        observe("graph_indptr", model.graph_.indptr)
+        observe("graph_weights", model.graph_.data)
+        observe("training_embedding", model.embedding_)
     return embedding, [lowpass(x, c) for x in embedding]
 
 
@@ -145,7 +157,7 @@ def independent_fit(surface, dx):
     return best
 
 
-def surfaces(zs, n, verified, folder, update):
+def surfaces(zs, n, verified, folder, update, *, observe=None):
     weights, desc, rows, tiles = [], [], [], []
     if verified:
         pf, engine = original_modules(n)
@@ -166,6 +178,8 @@ def surfaces(zs, n, verified, folder, update):
                 rows.append(w.real.ravel())
             else:
                 rows.append(independent_fit(s, dx))
+        if observe is not None:
+            observe(s, dx)
         idx = np.linspace(0, len(s)-1, 32).astype(int)
         tiles.append(s[np.ix_(idx, idx)])
     if verified and n == 40:
