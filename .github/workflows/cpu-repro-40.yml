@@ -1,0 +1,70 @@
+name: Real-40 CPU reproducibility audit
+on:
+  push:
+    branches: ['diagnostics/cpu-repro-40']
+    paths:
+      - 'lab/repro_diagnostic.py'
+      - '.github/workflows/cpu-repro-40.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Real-40 runner ${{ matrix.replica }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Record CPU compatibility
+        run: |
+          lscpu | grep -E 'Model name|Architecture|Vendor ID'
+          grep -qm1 -w avx2 /proc/cpuinfo
+      - name: Native CPU detection
+        run: python -u -m lab.repro_diagnostic native --private-dir "$RUNNER_TEMP/repro-private" --summary-dir audit-results
+      - name: Fixed BLAS target
+        env:
+          OPENBLAS_CORETYPE: HASWELL
+        run: python -u -m lab.repro_diagnostic blas --private-dir "$RUNNER_TEMP/repro-private" --summary-dir audit-results
+      - name: Fixed BLAS and generic Numba (plus frozen-stage replay)
+        env:
+          OPENBLAS_CORETYPE: HASWELL
+          NUMBA_CPU_NAME: generic
+        run: python -u -m lab.repro_diagnostic strict --private-dir "$RUNNER_TEMP/repro-private" --summary-dir audit-results
+      - name: Aggregate summary
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          print("# Real-40 reproducibility audit")
+          print("| Profile | OpenBLAS target | PDE CV | PDE LOO | zero pairs | distinct pairs |")
+          print("|---|---|---:|---:|---:|---:|")
+          for p in [Path("audit-results") / (x+".json") for x in ("native","blas","strict")]:
+              if p.exists():
+                  r=json.loads(p.read_text())
+                  arch=", ".join(str(t["architecture"]) for t in r["environment"]["threadpools"] if t["internal_api"]=="openblas")
+                  print(f'| {r["profile"]} | {arch} | {r["scores"]["pde"]["mean"]:.2f}% | {r["scores"]["pde"]["loo"]:.2f}% | {r["pde_stats"]["zero_pair_rows"]} | {r["pde_stats"]["distinct_pair_rows"]} |')
+          print("Aggregate stage hashes and frozen-checkpoint replay statistics are in the JSON artifact. No participant-level arrays or predictions are uploaded.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-40-cpu-audit-${{ matrix.replica }}
+          path: audit-results/*.json
+          if-no-files-found: warn
