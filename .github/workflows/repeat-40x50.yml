@@ -1,0 +1,112 @@
+name: Compare 50 fresh 40-subject Ubuntu runners
+on:
+  push:
+    branches: ['experiment/reproduce-40x50-50951702248']
+    paths: ['.github/workflows/repeat-40x50.yml']
+permissions:
+  contents: read
+jobs:
+  replicate:
+    name: 40-subject replicate ${{ matrix.trial }}
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        trial: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50]
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+      TRIAL: ${{ matrix.trial }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '7556fcc7fac7b36edec91efbe42c054d4bde3daf'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Record runner context (no participant data)
+        run: |
+          mkdir -p public-results
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          lines = pathlib.Path('/proc/cpuinfo').read_text().split('\n\n',1)[0].splitlines()
+          cpu = {k.strip():v.strip() for k,v in (l.split(':',1) for l in lines if ':' in l)}
+          env = {k:os.environ.get(k) for k in ['ImageOS','ImageVersion']}
+          result = dict(trial=int(os.environ['TRIAL']), code=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(), image=env, cpu_model=cpu.get('model name'), cpu_flags=cpu.get('flags','').split())
+          pathlib.Path('public-results/runner.json').write_text(json.dumps(result))
+          PY
+      - name: Run the original public 40-subject experiment
+        shell: bash
+        run: |
+          python -u -m lab.batch --source public --cohort 40 --selection within --repeats 1 --seed 42 --neighbors 31 --summary-dir public-results
+      - name: Publish the aggregate-only original summary
+        if: always()
+        run: |
+          if [ -f public-results/summary.md ]; then cat public-results/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aggregate-trial-${{ matrix.trial }}
+          retention-days: 3
+          path: |
+            public-results/summary.json
+            public-results/runner.json
+          if-no-files-found: warn
+  compare:
+    name: Compare all 50 aggregate reports
+    if: always()
+    needs: replicate
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: aggregate-trial-*
+          path: trials
+      - name: Report matched inputs, folds, model scores, and runner differences
+        run: |
+          python3 - <<'PY'
+          import collections, csv, json, os
+          from pathlib import Path
+          def read(path):
+              return json.loads(path.read_text()) if path.exists() else {}
+          def canonical(x):
+              return json.dumps(x, sort_keys=True, separators=(',',':'))
+          base_settings = dict(cohort=40, mode='public', neighbors=31, distance=.1, seed=42, cutoff=.1136, cost=2.5, selection='within', folds=5, repeats=1, splitSeed=0, shuffle=False, terms='pair', kernel='rbf')
+          records=[]
+          for n in range(1,51):
+              d=Path('trials')/f'aggregate-trial-{n}'
+              s=read(d/'summary.json'); h=read(d/'runner.json')
+              records.append(dict(trial=n,status=s.get('status','no report'),code=h.get('code'),cpu=h.get('cpu_model'),cpu_flags=h.get('cpu_flags'),image=h.get('image'),settings=s.get('settings'),subjects=s.get('subjects'),adhd=s.get('adhd'),frames=s.get('frames'),dataset=(s.get('source_manifest') or {}).get('dataset_fingerprint'),splits=s.get('split_digest'),processed=s.get('input_digest'),environment=s.get('environment'),scores=s.get('scores'),elapsed=s.get('elapsed')))
+          done=[r for r in records if r['status']=='completed']
+          def match(r):
+              return (r['code']=='7556fcc7fac7b36edec91efbe42c054d4bde3daf' and r['settings']==base_settings and r['subjects']==40 and r['adhd']==20 and r['frames']==6683 and r['dataset']=='3d33d692a11d425716cc3dfd7e921d687bc004f2357fc6eae8faccb96c2df69d' and r['splits']=='5a6c21b03bf5cd24cc0e8216ad2f28ba5a0330e5fe046e4f560578a2acbbfd1d')
+          matched=[r for r in done if match(r)]
+          grouped=collections.Counter()
+          for r in matched:
+              blas='/'.join(sorted({v.get('architecture') or '?' for v in r['environment']['threadpools'] if v.get('internal_api')=='openblas'}))
+              s=r['scores']
+              grouped[(r['cpu'],blas,r['processed'],s['all']['mean'],s['selected']['mean'],s['pde']['mean'],s['pde']['loo'])]+=1
+          lines=['# 40 subjects on 50 fresh runners','',f'{len(done)}/50 completed; {len(matched)} match the original code, subjects manifest, fold fingerprint, settings and frame count.','',f"Different processed-input fingerprints among matched trials: {len({r['processed'] for r in matched})}. Different aggregate score sets: {len({canonical(r['scores']) for r in matched})}.",'','| CPU model | OpenBLAS | Input fingerprint (prefix) | Connectivity % | Selected % | PDE five-fold % | PDE LOO % | Trials |','|---|---|---|---:|---:|---:|---:|---:|']
+          for (cpu,blas,inp,con,sel,pde,loo),cnt in sorted(grouped.items(),key=lambda item:str(item[0])):
+              lines.append(f'| {cpu} | {blas} | {inp[:12]} | {con} | {sel} | {pde} | {loo} | {cnt} |')
+          lines+=['','Reference run 50951702248: 52.5% connectivity, 37.5% selected, 50.0% five-fold PDE, 52.5% leave-one-out PDE. Equal aggregate scores do not prove participant predictions match. Associations are not proof of a hardware cause.']
+          output=Path('comparison'); output.mkdir()
+          (output/'summary.md').write_text('\n'.join(lines)+'\n')
+          (output/'trials.json').write_text(json.dumps(records,indent=2))
+          print('\n'.join(lines))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(lines)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reproducibility-50-aggregate-report
+          retention-days: 14
+          path: comparison/
