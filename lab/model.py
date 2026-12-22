@@ -111,8 +111,8 @@ def grid(z):
     return model.predict(q).reshape(n, n).astype(float), dx
 
 
-def independent_fit(surface, dx):
-    """Local polynomial derivatives and a thresholded ridge path in six terms."""
+def independent_fit(surface, dx, *, return_dense=False):
+    """Local derivatives and sparse ridge; optionally return the first, dense solve."""
     from scipy.signal import savgol_filter
     width = max(3, len(surface) // 10)
     inside = np.s_[width:-width, width:-width]
@@ -132,9 +132,12 @@ def independent_fit(surface, dx):
     penalty = .001 * np.mean(y[test] ** 2)
     best, score = np.zeros(6), np.mean(y[test] ** 2)
     active = np.arange(6)
+    dense = None
     while len(active):
         sub = gram[np.ix_(active, active)]
         w = np.linalg.solve(sub + 1e-5*np.eye(len(active)), rhs[active])
+        if return_dense and dense is None:
+            dense = w / scale[active]
         fit = np.linalg.lstsq(x[train][:, active], y[train], rcond=None)[0]
         loss = np.mean((x[test][:, active] @ fit - y[test])**2) + penalty*len(active)
         if loss < score:
@@ -142,7 +145,7 @@ def independent_fit(surface, dx):
             best[active] = fit / scale[active]
             score = loss
         active = np.delete(active, np.argmin(np.abs(w)))
-    return best
+    return (best, dense) if return_dense else best
 
 
 def surfaces(zs, n, verified, folder, update):

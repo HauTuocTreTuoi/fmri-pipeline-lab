@@ -37,7 +37,7 @@ def fold_plan(y, mode):
     return list(cv.split(y, y))
 
 
-def fit_features(train_blocks, test_blocks):
+def fit_features(train_blocks, test_blocks, *, with_dense=False):
     import numpy as np
     from sklearn.decomposition import PCA
     from umap import UMAP
@@ -58,7 +58,8 @@ def fit_features(train_blocks, test_blocks):
         coords = embedder.transform(z)
         coords = ceil_filter(coords, {"cutoff": CUTOFF})
         surface, dx = grid(coords)
-        return independent_fit(surface, dx)[-2:]
+        coefficients = independent_fit(surface, dx, return_dense=with_dense)
+        return coefficients if with_dense else coefficients[-2:]
 
     train_matrix = np.asarray([pde(z) for z in f_train])
     test_matrix = np.asarray([
