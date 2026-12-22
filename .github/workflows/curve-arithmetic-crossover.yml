@@ -1,0 +1,72 @@
+name: UMAP curve arithmetic and crossover
+on:
+  push:
+    branches: [diagnostics/curve-arithmetic-crossover]
+    paths: ["lab/curve_arithmetic.py", ".github/workflows/curve-arithmetic-crossover.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Curve crossover (${{ matrix.replica }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        replica: [1, 2, 3, 4]
+    env:
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Record actual CPU
+        run: lscpu | grep -E 'Model name|Vendor ID|Architecture'
+      - name: Isolate NumPy vector dispatch and numerical curve fitting
+        shell: bash
+        run: |
+          python -u -m lab.curve_arithmetic --mode arithmetic --label auto --summary-dir arithmetic
+          DISABLE="$(python -c 'from numpy.core._multiarray_umath import __cpu_dispatch__; print(",".join(x for x in __cpu_dispatch__ if x.startswith("AVX512")))' 2>/dev/null)"
+          NPY_DISABLE_CPU_FEATURES="$DISABLE" python -u -m lab.curve_arithmetic --mode arithmetic --label no-avx512 --summary-dir arithmetic
+          DISABLE="$(python -c 'from numpy.core._multiarray_umath import __cpu_dispatch__; print(",".join(__cpu_dispatch__))' 2>/dev/null)"
+          NPY_DISABLE_CPU_FEATURES="$DISABLE" python -u -m lab.curve_arithmetic --mode arithmetic --label baseline-dispatch --summary-dir arithmetic
+      - name: Reciprocal full-precision curve crossover on the same 40 subjects
+        shell: bash
+        run: |
+          for choice in reference alternate; do
+            python -u -m lab.curve_arithmetic --mode crossover --choice "$choice" --private-dir "$RUNNER_TEMP/crossover-private" --summary-dir "crossover/$choice"
+          done
+      - name: Verify both runs share same input and fold identity and requested curve
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          items=[]
+          for choice, curve in (("reference", ["3ff93b2910d2f103","3feca456b5dce133"]), ("alternate", ["3ff93b2910e13112","3feca456b5e73347"])):
+              r=json.loads(Path(f"crossover/{choice}/optimizer-audit.json").read_text())
+              assert r["curve_ieee754"]["native"] == curve
+              p=r["profiles"]["native"]
+              assert p["digests"]["training_epochs"]
+              items.append((r["manifest"]["dataset_fingerprint"],r["signals"],r["filtered"],r["labels"],p["split"]))
+          assert items[0] == items[1], "Different data or folds"
+          print("Both exact-curve runs verified against matched inputs and folds")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: curve-audit-${{ matrix.replica }}
+          path: |
+            arithmetic/*.json
+            crossover/**/*.json
+          if-no-files-found: warn
