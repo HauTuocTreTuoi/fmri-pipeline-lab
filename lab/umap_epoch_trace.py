@@ -105,6 +105,7 @@ def main():
     ap.add_argument("--no-trace", action="store_true")
     ap.add_argument("--seed", type=int, default=42, help="UMAP seed; evaluation folds stay fixed")
     ap.add_argument("--fft-rule", choices=("floor","ceil"), default="floor")
+    ap.add_argument("--dataset", choices=("public","scans"), default="public")
     args=ap.parse_args()
     if args.fft_rule == "ceil":
         from lab.paper_replay import ceil_filter
@@ -122,6 +123,18 @@ def main():
         z=PCA(n_components=20,svd_solver="full").fit_transform(parcels).astype(np.float32)
         b=splits(z,lengths)
         manifest={"source":"locally cached verified public parcels"}
+    elif args.dataset == "scans":
+        config.DATA = args.private_dir/"nilearn-private"
+        config.DATA.mkdir(parents=True, exist_ok=True)
+        model.DATA = config.DATA
+        print("Fetching official Nilearn scan subset; no substitute inputs", flush=True)
+        b, y = model.public_scans(quiet)
+        lengths = np.array(list(map(len, b)))
+        if len(y) != 40 or int(np.sum(y)) != 20:
+            raise RuntimeError("Expected balanced Nilearn ADHD-40 subset")
+        manifest = {"source": "Nilearn fetch_adhd(n_subjects=40), reconstructed CanICA, independent PDE solver",
+                    "dataset_fingerprint": exact_digest(np.vstack(b)),
+                    "eligible_subjects": len(y)}
     else:
         config.DATA=args.private_dir/"fixed-data"
         config.DATA.mkdir(parents=True,exist_ok=True)
@@ -215,7 +228,7 @@ def main():
         out["traced"] = not args.no_trace
         epochs = stage.get("training_epochs", [])
         summary = {k:v for k,v in stage.items() if k != "training_epochs"}
-        print("TRACE_SUMMARY", json.dumps({"profile":init,"seed":args.seed,"fft_rule":args.fft_rule,"environment":out["environment"],
+        print("TRACE_SUMMARY", json.dumps({"profile":init,"seed":args.seed,"fft_rule":args.fft_rule,"dataset":args.dataset,"environment":out["environment"],
             "curve_ieee754":out["curve_ieee754"],"split":split,"hashes":summary,
             "scores":sc,"pde_oof":out["profiles"][init]["pde_oof"],"epochs":len(epochs)}), flush=True)
         (args.summary_dir/"optimizer-audit.json").write_text(json.dumps(out,indent=2))
