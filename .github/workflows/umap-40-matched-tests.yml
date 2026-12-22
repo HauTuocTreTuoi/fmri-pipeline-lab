@@ -1,0 +1,73 @@
+name: UMAP 40 additional matched tests
+on:
+  push:
+    branches: [diagnostics/umap-40-matched-tests]
+    paths: [".github/workflows/umap-40-matched-tests.yml", "lab/umap_epoch_trace.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - { replica: 1, seed: 42 }
+          - { replica: 2, seed: 42 }
+          - { replica: 3, seed: 42 }
+          - { replica: 4, seed: 42 }
+          - { replica: 5, seed: 42 }
+          - { replica: 6, seed: 42 }
+          - { replica: 7, seed: 43 }
+          - { replica: 8, seed: 43 }
+          - { replica: 9, seed: 44 }
+          - { replica: 10, seed: 44 }
+    env:
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+      AUDIT_SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Record actual CPU
+        run: lscpu | grep -E 'Model name|Vendor ID|Architecture'
+      - name: Run four matched profiles in independent processes
+        shell: bash
+        run: |
+          status=0
+          for profile in native native_strict reference reference_strict; do
+            python -u -m lab.umap_epoch_trace --profile "$profile" --seed "$AUDIT_SEED" --private-dir "$RUNNER_TEMP/umap-private" --summary-dir "batch-results/$profile" || status=1
+          done
+          exit "$status"
+      - name: Verify four scored profiles and identical input/fold identity
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          items = []
+          for profile in ("native", "native_strict", "reference", "reference_strict"):
+              res = json.loads(Path(f"batch-results/{profile}/optimizer-audit.json").read_text())
+              assert list(res["profiles"]) == [profile] and res["settings"]["seed"] == int(os.environ["AUDIT_SEED"])
+              result = res["profiles"][profile]
+              assert result["digests"]["training_epochs"]
+              items.append((res["manifest"]["dataset_fingerprint"], res["signals"], res["filtered"], res["labels"], result["split"]))
+          assert len(set(items)) == 1, "The four profiles do not share the same cohort, signals and folds"
+          print("Four scored profiles and matched inputs verified")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optimizer-match-${{ matrix.replica }}-seed-${{ matrix.seed }}
+          path: batch-results/**/*.json
+          if-no-files-found: warn

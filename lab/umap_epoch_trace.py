@@ -22,8 +22,9 @@ def exact_digest(value):
     arr = np.asarray(value)
     if arr.dtype.kind not in "biuf":
         raise TypeError(f"unsupported trace dtype: {arr.dtype}")
+    original_shape = arr.shape
     arr = np.ascontiguousarray(arr.astype(arr.dtype.newbyteorder("<"), copy=False))
-    header = json.dumps([arr.dtype.str, arr.shape], separators=(",", ":")).encode()
+    header = json.dumps([arr.dtype.str, original_shape], separators=(",", ":")).encode()
     return hashlib.sha256(header + b"\0" + arr.tobytes()).hexdigest()
 
 def kernel_trace(kernel, stage):
@@ -57,7 +58,11 @@ def main():
     ap.add_argument("--profile", required=True, choices=(
         "native", "native_strict", "reference", "reference_strict"))
     ap.add_argument("--no-trace", action="store_true")
+    ap.add_argument("--seed", type=int, default=42, help="UMAP seed; evaluation folds stay fixed")
     args=ap.parse_args()
+    if not 0 <= args.seed < 2**32:
+        ap.error("seed must be in [0, 2**32)")
+    C["seed"] = args.seed
     if importlib.metadata.version("umap-learn") != "0.5.7":
         raise RuntimeError("Trace hooks are specific to umap-learn 0.5.7")
     args.private_dir.mkdir(parents=True,exist_ok=True)
@@ -80,12 +85,13 @@ def main():
     origfit=orig.fit
     spec=uu.spectral_layout
     ab=uu.find_ab_params(1.0,C["distance"])
-    # Round the same fitted reference curve to a stated precision; preserve the mathematical family.
+    # Full-precision fitted reference curve for spread=1 and min_dist=.1.
     a_fixed,b_fixed=1.5769434601962196,0.8950608779914887
     if C["distance"] != 0.1:
         raise RuntimeError("Reference curve is only for spread=1, min_dist=.1")
     out["curve_ieee754"] = {"native": [struct.pack(">d", v).hex() for v in ab],
         "reference": [struct.pack(">d", v).hex() for v in (a_fixed, b_fixed)]}
+    out["settings"] = C.copy()
     out["native_curve"]=[float(v) for v in ab]
     out["fixed_curve"]=[a_fixed,b_fixed]
     original_optimize=uu.optimize_layout_euclidean
@@ -159,7 +165,7 @@ def main():
         out["traced"] = not args.no_trace
         epochs = stage.get("training_epochs", [])
         summary = {k:v for k,v in stage.items() if k != "training_epochs"}
-        print("TRACE_SUMMARY", json.dumps({"profile":init,"environment":out["environment"],
+        print("TRACE_SUMMARY", json.dumps({"profile":init,"seed":args.seed,"environment":out["environment"],
             "curve_ieee754":out["curve_ieee754"],"split":split,"hashes":summary,
             "scores":sc,"pde_oof":out["profiles"][init]["pde_oof"],"epochs":len(epochs)}), flush=True)
         (args.summary_dir/"optimizer-audit.json").write_text(json.dumps(out,indent=2))
