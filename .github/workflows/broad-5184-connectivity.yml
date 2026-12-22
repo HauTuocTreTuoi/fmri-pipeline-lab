@@ -1,0 +1,38 @@
+name: Broad 5184 fMRI development configurations
+on:
+  push:
+    branches: [diagnostics/broad-5184-connectivity]
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [raw-shrink, shrink-fisher, partial, tangent]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      TEST_SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - name: Record hardware without using it as a candidate
+        run: lscpu
+      - run: python -m pip install -r requirements.txt
+      - if: matrix.shard == 'raw-shrink'
+        run: python -u -m lab.broad_development --synthetic-check
+      - name: Evaluate predeclared configurations on the same development folds
+        run: python -u -m lab.broad_development --shard "$TEST_SHARD" --private-cache "$RUNNER_TEMP/public-broad-private" --summary-dir broad-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: broad-development-${{ matrix.shard }}
+          path: broad-results/
+          if-no-files-found: error
