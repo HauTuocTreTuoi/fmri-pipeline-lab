@@ -1,0 +1,59 @@
+name: UMAP optimizer trace (public ADHD-40)
+on:
+  push:
+    branches: [diagnostics/umap-first-operation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2, 3]
+    env:
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - run: python -m pip install -r requirements.txt
+      - name: Record actual CPU
+        run: lscpu | grep -E 'Model name|Vendor ID|Architecture'
+      - name: Run independent optimizer profiles
+        shell: bash
+        run: |
+          for profile in native-control native native_strict reference reference_strict; do
+            if [[ "$profile" == native-control ]]; then
+              python -u -m lab.umap_epoch_trace --profile native --no-trace --private-dir "$RUNNER_TEMP/umap-private" --summary-dir "trace-results/$profile"
+            else
+              python -u -m lab.umap_epoch_trace --profile "$profile" --private-dir "$RUNNER_TEMP/umap-private" --summary-dir "trace-results/$profile"
+            fi
+          done
+      - name: Verify tracing did not change native results
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def load(profile):
+              return json.loads(Path(f"trace-results/{profile}/optimizer-audit.json").read_text())["profiles"]["native"]
+          observed, control = load("native"), load("native-control")
+          for key in ("training_epochs", "epoch_setup", "fit_arrays_alias"):
+              observed["digests"].pop(key, None)
+          assert observed == control, "Traced native run does not match its untraced control"
+          print("Native trace and control match on all common hashes and metrics")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optimizer-epoch-trace-${{ matrix.replica }}
+          path: trace-results/**/*.json
+          if-no-files-found: warn
