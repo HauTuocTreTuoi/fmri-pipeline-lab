@@ -104,7 +104,11 @@ def main():
         "native", "native_strict", "reference", "reference_strict"))
     ap.add_argument("--no-trace", action="store_true")
     ap.add_argument("--seed", type=int, default=42, help="UMAP seed; evaluation folds stay fixed")
+    ap.add_argument("--fft-rule", choices=("floor","ceil"), default="floor")
     args=ap.parse_args()
+    if args.fft_rule == "ceil":
+        from lab.paper_replay import ceil_filter
+        model.lowpass = ceil_filter
     if not 0 <= args.seed < 2**32:
         ap.error("seed must be in [0, 2**32)")
     C["seed"] = args.seed
@@ -136,7 +140,7 @@ def main():
         raise RuntimeError("Reference curve is only for spread=1, min_dist=.1")
     out["curve_ieee754"] = {"native": [struct.pack(">d", v).hex() for v in ab],
         "reference": [struct.pack(">d", v).hex() for v in (a_fixed, b_fixed)]}
-    out["settings"] = C.copy()
+    out["settings"] = {**C, "fft_rule": args.fft_rule}
     out["native_curve"]=[float(v) for v in ab]
     out["fixed_curve"]=[a_fixed,b_fixed]
     original_optimize=uu.optimize_layout_euclidean
@@ -211,7 +215,7 @@ def main():
         out["traced"] = not args.no_trace
         epochs = stage.get("training_epochs", [])
         summary = {k:v for k,v in stage.items() if k != "training_epochs"}
-        print("TRACE_SUMMARY", json.dumps({"profile":init,"seed":args.seed,"environment":out["environment"],
+        print("TRACE_SUMMARY", json.dumps({"profile":init,"seed":args.seed,"fft_rule":args.fft_rule,"environment":out["environment"],
             "curve_ieee754":out["curve_ieee754"],"split":split,"hashes":summary,
             "scores":sc,"pde_oof":out["profiles"][init]["pde_oof"],"epochs":len(epochs)}), flush=True)
         (args.summary_dir/"optimizer-audit.json").write_text(json.dumps(out,indent=2))

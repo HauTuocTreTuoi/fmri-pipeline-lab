@@ -1,0 +1,57 @@
+name: Published cutoff ablation on public ADHD-40
+on:
+  push:
+    branches: [diagnostics/paper-cutoff-public-ablation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    env:
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Compare floor and ceiling on the same inputs
+        shell: bash
+        run: |
+          for rule in floor ceil; do
+            python -u -m lab.umap_epoch_trace --profile reference --seed 42 --fft-rule "$rule" --private-dir "$RUNNER_TEMP/cutoff-private" --summary-dir "cutoff-results/$rule"
+          done
+      - name: Check matched cohort and folds
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def load(rule):
+              return json.loads(Path(f"cutoff-results/{rule}/optimizer-audit.json").read_text())
+          a,b=load("floor"),load("ceil")
+          assert a["settings"]["fft_rule"]=="floor" and b["settings"]["fft_rule"]=="ceil"
+          assert a["manifest"]["dataset_fingerprint"]==b["manifest"]["dataset_fingerprint"]
+          assert a["signals"]==b["signals"] and a["labels"]==b["labels"]
+          for k in ("split",):
+              assert a["profiles"]["reference"][k]==b["profiles"]["reference"][k]
+          assert a["filtered"]!=b["filtered"], "No filter difference observed for these inputs"
+          print("Matched cohort and folds; only FFT cutoff rule changed")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cutoff-rule-replica-${{ matrix.replica }}
+          path: cutoff-results/**/*.json
+          if-no-files-found: warn
