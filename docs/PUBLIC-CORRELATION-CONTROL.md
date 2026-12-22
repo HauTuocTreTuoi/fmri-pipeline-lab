@@ -1,0 +1,12 @@
+# Public approximate unselected correlation control
+
+This is a separate diagnostic for [journal Table 4](https://link.springer.com/article/10.1186/s40708-025-00283-w), which reported 57.5% five-fold / 60% literal leave-one-out for unselected correlation features. No attempt is made to tune toward those values. The historical `paper_correlation_gate` is unchanged and remains the only path here that can check the archived correlation inputs.
+
+The experiment uses the earlier fixed balanced public 40 reconstruction with 19 of the Nilearn ADHD-40 identities. It uses `public_regions` unchanged: public fMRIPrep CIFTI derivatives, Schaefer-100 parcel means, linear detrend, per-parcel z-score, and shared full-SVD PCA down to 20 components. These components are not the paper's 20 voxel CanICA regions. Group PCA is fit before the folds for comparison with the prior reconstruction; these are not independent-site estimates.
+
+- **Primary approximation:** Pearson correlation, raw lower triangle including the unit diagonal (210 columns).
+- **Isolated controls:** Pearson with the diagonal divided by sqrt(2); pinned Nilearn 0.10.4 Ledoit–Wolf correlations with a unit diagonal; and the same shrinkage correlations with the scaled diagonal. The last arm is checked against the repository's exact `ConnectivityMeasure(kind="correlation", vectorize=True)` output. SVC's matrix-wide `gamma='scale'` may change when a feature constant across subjects changes, even though it adds no between-subject information.
+- All arms use unselected, unscaled RBF SVC with `C=1`, `gamma='scale'`, and no weighting. The same prior fixed stratified five-fold seed 42, literal leave-one-out, and the earlier balanced-pair seed are used for each arm. Balanced-pair is a diagnostic, not the journal protocol. A zero-feature control illustrates how unbalanced literal LOO training folds can pick the opposite class despite no signal. No participant records, rows, raw predictions, or identifiers are exported.
+- Aggregate output includes class counts, split and source fingerprints, package versions, and effective gamma per arm and split protocol. Scores and confusion totals are repeated within the same process only; this does not test cross-hardware parity or fit external data.
+
+Run only from this diagnostic branch. The workflow first checks all arms and negative controls on synthetic data, then performs the actual public cohort experiment. The canonical Nilearn NITRC archive and private author files are not needed or used.
