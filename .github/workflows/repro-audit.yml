@@ -1,0 +1,37 @@
+name: Cross-hardware reproducibility audit
+on:
+  push:
+    branches: ["diagnostics/repro-stage-audit"]
+    paths: ["lab/repro_audit.py", ".github/workflows/repro-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Record CPU
+        run: lscpu
+      - name: Diagnose numerical stages
+        run: python -u -m lab.repro_audit
+      - name: Publish aggregate summary
+        if: always()
+        run: |
+          if [ -f diagnostic-results/summary.md ]; then cat diagnostic-results/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-replica-${{ matrix.replica }}
+          path: diagnostic-results/
+          if-no-files-found: warn
