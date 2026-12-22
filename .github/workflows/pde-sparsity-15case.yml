@@ -1,0 +1,41 @@
+name: Locked 15-case PDE ablation
+on:
+  push:
+    branches: [diagnostics/pde-sparsity-15case]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OPENBLAS_CORETYPE: HASWELL
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Record actual runner and validate coefficient extraction offline
+        shell: bash
+        run: |
+          lscpu
+          echo "AUDIT_CPU=$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')" >> "$GITHUB_ENV"
+          python -u -m lab.pde_sparsity_15case smoke
+      - name: Run paired fixed fivefold and leave-one-out tests
+        run: >-
+          python -u -m lab.pde_sparsity_15case run
+          --private-dir "${{ runner.temp }}/pde-ablation-private"
+          --output-dir pde-ablation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pde-sparsity-15case-aggregate
+          path: pde-ablation/*.json
+          if-no-files-found: warn
