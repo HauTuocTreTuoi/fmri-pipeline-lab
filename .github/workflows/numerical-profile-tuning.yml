@@ -1,0 +1,77 @@
+name: Numerical profile tuning
+on:
+  push:
+    branches: ['experiment/numerical-profile-tuning']
+    paths:
+      - '.github/workflows/numerical-profile-tuning.yml'
+      - 'lab/numerical_tuning.py'
+      - 'lab/deterministic_audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    name: Public ${{ matrix.cohort }} CPU replica ${{ matrix.replica }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        cohort: [40, 226]
+        replica: [1, 2, 3]
+    env:
+      AUDIT_REPLICA: ${{ matrix.replica }}
+      PYTHONUTF8: '1'
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+          cache: pip
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Record allocated processor
+        run: lscpu | grep -E 'Model name|Architecture|Vendor ID'
+      - name: Independently prepare public data and calibrate profiles
+        run: python -u -m lab.numerical_tuning --cohort ${{ matrix.cohort }} --private-dir "$RUNNER_TEMP/calibration" --summary-dir calibration-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-${{ matrix.cohort }}-${{ matrix.replica }}
+          path: calibration-results/*.json
+          if-no-files-found: warn
+  compare:
+    name: Compare exact fingerprints and paired runtime
+    needs: calibrate
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: calibration-*
+          path: collected-aggregate
+      - name: Recommend profile without optimizing accuracy
+        run: |
+          python -u -m lab.numerical_tuning --mode compare --private-dir collected-aggregate --summary-dir calibration-report
+      - name: Publish comparison
+        if: always()
+        run: |
+          if [ -f calibration-report/calibration.md ]; then
+            cat calibration-report/calibration.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: numerical-calibration-report
+          path: calibration-report/*
+          if-no-files-found: warn
