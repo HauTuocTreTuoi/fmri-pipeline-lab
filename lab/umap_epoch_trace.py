@@ -14,6 +14,7 @@ import inspect
 import hashlib
 import struct
 import importlib.metadata
+import scipy.signal
 from sklearn.metrics import confusion_matrix
 from lab import config, public_data, model
 from lab.repro_diagnostic import C, hash_array, environment, quiet, scores, fit_surface, pde_stats, splits
@@ -49,6 +50,50 @@ def kernel_trace(kernel, stage):
         return result
 
     return observed
+
+def fit_surface_trace(z):
+    """Keep actual arrays in process; expose one aggregate hash per solver stage."""
+    original_fit = model.independent_fit
+    native_filter = scipy.signal.savgol_filter
+    native_solve, native_lstsq = np.linalg.solve, np.linalg.lstsq
+    rolls = {name: hashlib.sha256() for name in
+             ("input_surface", "dx", "savgol", "solve_input", "solve_output",
+              "lstsq_input", "lstsq_output", "coefficient_support")}
+    def push(name, *values):
+        for v in values:
+            rolls[name].update(bytes.fromhex(exact_digest(v)))
+    def savgol(*args, **kwargs):
+        value = native_filter(*args, **kwargs)
+        push("savgol", value)
+        return value
+    def solve(a, b, *args, **kwargs):
+        push("solve_input", a, b)
+        value = native_solve(a, b, *args, **kwargs)
+        push("solve_output", value)
+        return value
+    def lstsq(a, b, *args, **kwargs):
+        push("lstsq_input", a, b)
+        value = native_lstsq(a, b, *args, **kwargs)
+        push("lstsq_output", value[0])
+        return value
+    def fit(surface, dx):
+        push("input_surface", surface)
+        push("dx", dx)
+        scipy.signal.savgol_filter = savgol
+        np.linalg.solve, np.linalg.lstsq = solve, lstsq
+        try:
+            value = original_fit(surface, dx)
+        finally:
+            scipy.signal.savgol_filter = native_filter
+            np.linalg.solve, np.linalg.lstsq = native_solve, native_lstsq
+        push("coefficient_support", value != 0)
+        return value
+    model.independent_fit = fit
+    try:
+        result = fit_surface(z)
+    finally:
+        model.independent_fit = original_fit
+    return (*result, {key: h.hexdigest() for key, h in rolls.items()})
 
 def main():
     ap=argparse.ArgumentParser()
@@ -149,7 +194,8 @@ def main():
             uu.optimize_layout_euclidean=original_optimize
             layouts.rdist=native_rdist
             layouts._nb_optimize_layout_euclidean_single_epoch=native_epoch
-        pde, surface, dx=fit_surface(z)
+        pde, surface, dx, solver_hashes=fit_surface_trace(z)
+        stage["solver"] = solver_hashes
         sc, split, pr=scores(cbc,pde,y)
         if not args.no_trace and not stage.get("training_epochs"):
             raise RuntimeError("No training epochs captured")

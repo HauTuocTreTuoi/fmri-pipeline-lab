@@ -65,12 +65,13 @@ def pde_stats(pde):
             "pair_std": np.std(pair, axis=0).tolist()}
 
 def environment():
-    cpu = "unknown"
+    cpu = os.environ.get("AUDIT_CPU", "unknown")
     if Path("/proc/cpuinfo").exists():
         cpu = next((line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")), cpu)
+    xgb = "xgboost-cpu" if sys.platform == "linux" and platform.machine() == "x86_64" else "xgboost"
     return {"cpu": cpu, "python": platform.python_version(), "platform": platform.platform(),
             "blas_requested":os.environ.get("OPENBLAS_CORETYPE"), "numba_cpu_requested":os.environ.get("NUMBA_CPU_NAME"),
-            "libraries": {p:importlib.metadata.version(p) for p in ("numpy","scipy","scikit-learn","nilearn","umap-learn","numba","llvmlite","pynndescent","xgboost-cpu")},
+            "libraries": {p:importlib.metadata.version(p) for p in ("numpy","scipy","scikit-learn","nilearn","umap-learn","numba","llvmlite","pynndescent",xgb)},
             "threadpools": [{k:r.get(k) for k in ("internal_api","version","architecture","num_threads")} for r in threadpool_info()]}
 
 def full(profile, root):
