@@ -185,6 +185,7 @@ def smoke():
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--minimal", action="store_true", help="native and edge-only validation")
     p.add_argument("--private-dir", type=Path)
     p.add_argument("--summary-dir", type=Path)
     arg = p.parse_args()
@@ -214,7 +215,7 @@ def main():
                                         "filtered": exact_digest(np.vstack([model.lowpass(x,C) for x in b])),
                                         "lengths": exact_digest(np.asarray(list(map(len,b)), dtype=np.int64)),
                                         "labels": exact_digest(y)}
-        for arm in ARMS:
+        for arm in (("native_graph", "edge_only") if arg.minimal else ARMS):
             print("GRAPH_ARM_START", arm, flush=True)
             with (arg.private_dir / "graph-private.log").open("a", encoding="utf-8") as f:
                 with contextlib.redirect_stdout(f), contextlib.redirect_stderr(f):

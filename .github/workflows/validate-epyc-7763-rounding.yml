@@ -1,0 +1,90 @@
+name: Validate UMAP rounding on AMD EPYC 7763
+on:
+  push:
+    branches: [diagnostics/validate-epyc-7763-rounding]
+    paths:
+      - '.github/workflows/validate-epyc-7763-rounding.yml'
+      - 'lab/validate_epyc_7763.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lane: linux-a
+            os: ubuntu-24.04
+          - lane: linux-b
+            os: ubuntu-24.04
+          - lane: linux-c
+            os: ubuntu-24.04
+          - lane: linux-reference
+            os: ubuntu-24.04
+          - lane: windows-reference
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    env:
+      AUDIT_RUNNER: ${{ matrix.lane }}
+      NUMBA_CPU_NAME: generic
+      NUMBA_NUM_THREADS: "1"
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      BLIS_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Record observed CPU
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cpu="$(powershell.exe -NoProfile -Command '(Get-CimInstance Win32_Processor | Select-Object -First 1).Name' | tr -d '\r')"
+          else
+            cpu="$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')"
+          fi
+          printf 'AUDIT_CPU=%s\n' "$cpu" >> "$GITHUB_ENV"
+      - id: gate
+        name: Qualify EPYC 7763 or a declared reference
+        run: python -u -m lab.validate_epyc_7763 gate epyc-summary/status.json
+      - if: steps.gate.outputs.run == 'true'
+        run: python -m pip install -r requirements.txt
+      - if: steps.gate.outputs.run == 'true'
+        run: python -u -m lab.matched_real_graph_replay --smoke
+      - if: steps.gate.outputs.run == 'true'
+        name: Repeat the fixed native and edge-only arms
+        shell: bash
+        run: |
+          python -u -m lab.matched_real_graph_replay --minimal --private-dir "$RUNNER_TEMP/public-fmri-private" --summary-dir epyc-summary
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outcome == 'success'
+        with:
+          name: epyc-${{ matrix.lane }}
+          path: epyc-summary/
+          if-no-files-found: error
+          retention-days: 5
+  compare:
+    needs: replay
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: epyc-*
+          path: aggregate-input
+      - run: python -u -m lab.validate_epyc_7763 compare aggregate-input
