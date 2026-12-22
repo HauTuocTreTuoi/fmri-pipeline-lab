@@ -1,0 +1,80 @@
+name: Public ADHD-40 matched UMAP graph replay
+on:
+  push:
+    branches: [diagnostics/matched-real-graph-replay]
+    paths:
+      - '.github/workflows/matched-real-graph-replay.yml'
+      - 'lab/matched_real_graph_replay.py'
+      - 'lab/graph_replay_kernels.py'
+      - 'lab/matched_real_graph_compare.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      AUDIT_RUNNER: ${{ matrix.os }}
+      NUMBA_CPU_NAME: generic
+      NUMBA_NUM_THREADS: "1"
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      BLIS_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Record actual CPU
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cpu=$(powershell -NoProfile -Command '(Get-CimInstance Win32_Processor).Name | Select-Object -First 1' | tr -d '\r')
+          else
+            cpu=$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')
+          fi
+          printf 'AUDIT_CPU=%s\n' "$cpu" >> "$GITHUB_ENV"
+      - run: python -m pip install -r requirements.txt
+      - run: python -u -m lab.matched_real_graph_replay --smoke
+      - name: Public reconstruction and read-only graph interventions
+        shell: bash
+        run: |
+          python -u -m lab.matched_real_graph_replay --private-dir "$RUNNER_TEMP/public-fmri-private" --summary-dir graph-summary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graph-${{ matrix.os }}
+          path: graph-summary/summary.json
+          if-no-files-found: error
+          retention-days: 5
+  compare:
+    needs: replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: graph-*
+          path: aggregate-input
+      - run: python -u -m lab.matched_real_graph_compare aggregate-input graph-aggregate/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-real-graph-summary
+          path: graph-aggregate/summary.json
+          if-no-files-found: error
+          retention-days: 5
