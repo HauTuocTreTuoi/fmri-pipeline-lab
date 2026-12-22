@@ -1,0 +1,82 @@
+name: Locked fold-local PDE validation
+on:
+  push:
+    branches: [diagnostics/pde-fold-local-validation]
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: HASWELL
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  NUMBA_NUM_THREADS: '1'
+  NUMBA_CPU_NAME: generic
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -u -m lab.pde_fold_local smoke
+  evaluate:
+    needs: fixture
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mode: fivefold, shard: 0}
+          - {mode: loo, shard: 0}
+          - {mode: loo, shard: 1}
+          - {mode: loo, shard: 2}
+          - {mode: loo, shard: 3}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Record actual hardware
+        shell: bash
+        run: |
+          lscpu
+          echo "AUDIT_CPU=$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')" >> "$GITHUB_ENV"
+      - name: Evaluate locked fold partition with public derivatives
+        shell: bash
+        run: >-
+          python -u -m lab.pde_fold_local run
+          --mode ${{ matrix.mode }} --shard ${{ matrix.shard }}
+          --private-dir "$RUNNER_TEMP/locked-pde-private"
+          --output "locked-pde-shard/${{ matrix.mode }}-${{ matrix.shard }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: locked-pde-shard-${{ matrix.mode }}-${{ matrix.shard }}
+          path: locked-pde-shard/*.json
+          if-no-files-found: error
+  combine:
+    needs: evaluate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: locked-pde-shard-*
+          path: locked-pde-shards
+          merge-multiple: true
+      - run: python -u -m lab.pde_fold_local merge --input locked-pde-shards --output locked-pde-result/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: locked-pde-result
+          path: locked-pde-result/summary.json
+          if-no-files-found: error

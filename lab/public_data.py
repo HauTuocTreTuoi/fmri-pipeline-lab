@@ -240,10 +240,9 @@ def series(item, lookup, cache):
             time.sleep(2 ** attempt)
 
 
-def public_regions(n, update):
-    """Return T×20 per participant, binary labels and aggregate provenance."""
+def public_parcels(n, update):
+    """Return standardized local T×100 parcels before any cohort-level fit."""
     import numpy as np
-    from sklearn.decomposition import PCA
     from .config import DATA
     cache = DATA / "public-cifti-fsaverage5-v2"
     cache.mkdir(parents=True, exist_ok=True)
@@ -257,18 +256,14 @@ def public_regions(n, update):
             blocks.append(x)
             update(3 + int(11 * (i+1) / len(selected)),
                    f"Public cortical parcel extraction · {i+1} of {len(selected)}")
-    update(15, "Projecting 100 standardized cortical parcels into 20 shared principal components")
     combined = np.vstack(blocks)
     parcels_le = np.ascontiguousarray(combined.astype(combined.dtype.newbyteorder("<"), copy=False))
     parcels_hash = hashlib.sha256(json.dumps([parcels_le.dtype.str, parcels_le.shape], separators=(",", ":")).encode() + b"\0" + parcels_le.tobytes()).hexdigest()
-    z = PCA(n_components=20, svd_solver="full").fit_transform(combined).astype(np.float32)
-    lengths = list(map(len, blocks))
-    b = list(np.split(z, np.cumsum(lengths)[:-1]))
     y = np.array([r[1] for r in selected], dtype=int)
     manifest = {
         "source": "ADHD-200 INDI public S3 fMRIPrep CIFTI derivatives",
         "source_url": S3 + DERIV,
-        "method": "Schaefer 100 cortical parcel means, linear detrend, per-parcel z-score, group PCA to 20",
+        "method": "Schaefer 100 cortical parcel means, linear detrend, per-parcel z-score",
         "atlas_mesh": "fsaverage5 (10242 vertices per hemisphere)",
         "atlas_git_blobs": ATLAS_FILES,
         "selection": ("Balanced 20/20; prefer original Nilearn IDs when available, fill in sorted ID order"
@@ -278,4 +273,16 @@ def public_regions(n, update):
         "raw_parcels_sha256": parcels_hash,
         "dataset_fingerprint": hashlib.sha256(json.dumps(selected, separators=(",", ":")).encode()).hexdigest(),
     }
+    return blocks, y, manifest
+
+
+def public_regions(n, update):
+    """Return the legacy global PCA calculation for descriptive lab runs."""
+    import numpy as np
+    from sklearn.decomposition import PCA
+    blocks, y, manifest = public_parcels(n, update)
+    update(15, "Projecting 100 standardized cortical parcels into 20 shared principal components")
+    z = PCA(n_components=20, svd_solver="full").fit_transform(np.vstack(blocks)).astype(np.float32)
+    b = list(np.split(z, np.cumsum(list(map(len, blocks)))[:-1]))
+    manifest["method"] += ", group PCA to 20"
     return b, y, manifest
