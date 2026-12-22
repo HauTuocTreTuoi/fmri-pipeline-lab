@@ -1,0 +1,52 @@
+name: Fixed synthetic UMAP membership arithmetic
+on:
+  push:
+    branches: [diagnostics/fixed-synthetic-membership]
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+      VECLIB_MAXIMUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - name: Record actual CPU
+        shell: bash
+        run: |
+          if [[ "$(uname -s)" == Darwin ]]; then
+            echo "AUDIT_CPU=$(sysctl -n machdep.cpu.brand_string)" >> "$GITHUB_ENV"
+          elif [[ "$RUNNER_OS" == Windows ]]; then
+            cpu="$(powershell.exe -NoProfile -Command '(Get-CimInstance Win32_Processor | Select-Object -First 1).Name' | tr -d '\r')"
+            printf 'AUDIT_CPU=%s\n' "$cpu" >> "$GITHUB_ENV"
+            echo 'OPENBLAS_CORETYPE=HASWELL' >> "$GITHUB_ENV"
+          else
+            echo "AUDIT_CPU=$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')" >> "$GITHUB_ENV"
+            if [[ "$(uname -m)" == x86_64 ]]; then echo 'OPENBLAS_CORETYPE=HASWELL' >> "$GITHUB_ENV"; fi
+          fi
+          uname -a
+      - name: Install only pinned graph dependencies
+        shell: bash
+        run: |
+          grep -E "^(numpy|scipy|scikit-learn|numba|llvmlite|pynndescent|umap-learn|joblib|threadpoolctl)==" requirements.txt > "$RUNNER_TEMP/graph-requirements.txt"
+          python -m pip install -r "$RUNNER_TEMP/graph-requirements.txt"
+      - run: python -u -m lab.synthetic_membership_arithmetic_audit --summary synthetic-membership/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-membership-${{ matrix.os }}
+          path: synthetic-membership/summary.json
+          if-no-files-found: error
