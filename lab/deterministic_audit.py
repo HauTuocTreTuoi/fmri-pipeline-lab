@@ -121,7 +121,7 @@ def prepare(cohort, root):
           "parcel hash:", dg(captured[0]), flush=True)
 
 
-def calculate(cohort, root, out, profile):
+def calculate(cohort, root, out, profile, *, environment_check=None, fixed_curve=False):
     import numpy as np
     from sklearn.decomposition import PCA
     from sklearn.model_selection import LeaveOneOut
@@ -133,7 +133,7 @@ def calculate(cohort, root, out, profile):
     strict = profile == "strict"
     c = dict(DEFAULTS, cohort=cohort, mode="public")
     started = time.monotonic()
-    metadata = environment(strict)
+    metadata = environment(strict) if environment_check is None else environment_check()
     with np.load(root / "parcels.npz", allow_pickle=False) as saved:
         parcels, y, lengths = (saved[k] for k in ("parcels", "y", "lengths"))
     y = y.astype(int)
@@ -148,7 +148,7 @@ def calculate(cohort, root, out, profile):
     hashes["connectivity"] = dg(cbc)
     def observe(key, value):
         hashes[key] = dg(value)
-    emb, smoothed = embed(b, c, progress, curve=REFERENCE if strict else None,
+    emb, smoothed = embed(b, c, progress, curve=REFERENCE if (strict or fixed_curve) else None,
                           observe=observe)
     hashes["embedding"], hashes["smoothed"] = dg(np.vstack(emb)), dg(np.vstack(smoothed))
     rolling = hashlib.sha256()
