@@ -1,0 +1,83 @@
+name: CPU and numerical portability - 10000 matched synthetic cases
+on:
+  push:
+    branches: [diagnostics/hardware-10000-council]
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      NUMBA_CPU_NAME: generic
+      VECLIB_MAXIMUM_THREADS: '1'
+      AUDIT_RUNNER: ${{ matrix.os }}
+    steps:
+      - name: Block launch before 03:00 Alberta on Dec 22, 2026
+        shell: bash
+        run: |
+          test "$(date -u +%s)" -ge 1797930000 || { echo "Before the authorized 09:00 UTC start"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+      - name: Record actual CPU and pin common numerical targets
+        shell: bash
+        run: |
+          if [[ "$(uname -s)" == Darwin ]]; then
+            echo "AUDIT_CPU=$(sysctl -n machdep.cpu.brand_string)" >> "$GITHUB_ENV"
+          elif [[ "$RUNNER_OS" == Windows ]]; then
+            cpu="$(powershell.exe -NoProfile -Command '(Get-CimInstance Win32_Processor | Select-Object -First 1).Name' | tr -d '\r')"
+            printf 'AUDIT_CPU=%s\n' "$cpu" >> "$GITHUB_ENV"
+            echo 'OPENBLAS_CORETYPE=HASWELL' >> "$GITHUB_ENV"
+          else
+            echo "AUDIT_CPU=$(lscpu | awk -F: '/^Model name:/{sub(/^[ \t]+/,"",$2);print $2;exit}')" >> "$GITHUB_ENV"
+            if [[ "$(uname -m)" == x86_64 ]]; then echo 'OPENBLAS_CORETYPE=HASWELL' >> "$GITHUB_ENV"; fi
+          fi
+          uname -a
+      - name: Install only pinned graph dependencies
+        shell: bash
+        run: |
+          grep -E "^(numpy|scipy|scikit-learn|numba|llvmlite|pynndescent|umap-learn|joblib|threadpoolctl)==" requirements.txt > "$RUNNER_TEMP/graph-requirements.txt"
+          python -m pip install -r "$RUNNER_TEMP/graph-requirements.txt"
+      - name: Check fixture logic and compute locked synthetic cases
+        shell: bash
+        run: |
+          python -u -m lab.hardware_graph_sweep --smoke
+          python -u -m lab.hardware_graph_sweep --summary hardware/cases.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hardware-sweep-${{ matrix.os }}
+          path: hardware/cases.json
+          if-no-files-found: error
+
+  combine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [sweep]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hardware-sweep-*
+          path: staged
+          merge-multiple: false
+      - run: python -u -m lab.hardware_graph_sweep_compare --artifacts staged --summary hardware/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hardware-sweep-combined
+          path: hardware/summary.json
+          if-no-files-found: error
