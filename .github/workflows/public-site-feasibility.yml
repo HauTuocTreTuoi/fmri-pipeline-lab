@@ -1,0 +1,32 @@
+name: ADHD-200 public site feasibility (metadata only)
+on:
+  push:
+    branches: [diagnostics/public-site-feasibility]
+    paths: ['.github/workflows/public-site-feasibility.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Run metadata guard tests
+        run: python -m lab.public_site_feasibility --self-test
+      - name: Install the historical Nilearn selector dependency
+        run: python -m pip install 'nilearn==0.10.4' 'numpy==1.26.4' 'scikit-learn==1.5.2' 'scipy==1.13.1' 'pandas==2.2.3' 'nibabel==5.3.2'
+      - name: Reconcile frozen cohorts and count sites without loading scans
+        run: python -m lab.public_site_feasibility
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-feasibility-aggregate
+          path: site-feasibility/aggregate.json
+          if-no-files-found: error
+          retention-days: 14
