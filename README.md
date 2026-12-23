@@ -4,6 +4,9 @@ Explore how fMRI signals become ADHD classification features, then compare predi
 
 **[Download the app as a ZIP](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/archive/refs/heads/main.zip)** · [See automatic checks](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/actions) · [Read the research notes](METHODS.md) · [Hosted real-data validation](VALIDATION.md)
 
+
+**[Real fMRI UMAP embedding comparison across AMD and Intel CPUs](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/tree/diagnostics/umap-embedding-visualization/docs/umap-comparison)** — measured density maps from 40 public ADHD-200 participants on four hosts, exact-input fingerprint checks, and a matched numerical-profile control.
+
 ## Run online from GitHub
 
 **[Open the hosted Colab notebook](https://colab.research.google.com/github/HauTuocTreTuoi/fmri-pipeline-lab/blob/main/Run_fMRI_Lab.ipynb)** — choose a data source and run the setup and experiment cells. The public mode downloads data automatically; the historical modes accept the original ZIP in your private Colab runtime.
