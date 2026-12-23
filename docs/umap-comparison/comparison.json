@@ -1,0 +1,715 @@
+{
+  "protocol": "real-fmri-matched-umap-v1",
+  "all_pairs": [
+    {
+      "a": "a",
+      "b": "b",
+      "same_dataset": true,
+      "same_input": true,
+      "same_strict_reference": true,
+      "different_cpu_models": true,
+      "same_native_embedding": false,
+      "same_native_distance_digest": false
+    },
+    {
+      "a": "a",
+      "b": "c",
+      "same_dataset": true,
+      "same_input": true,
+      "same_strict_reference": true,
+      "different_cpu_models": true,
+      "same_native_embedding": true,
+      "same_native_distance_digest": true
+    },
+    {
+      "a": "a",
+      "b": "d",
+      "same_dataset": true,
+      "same_input": true,
+      "same_strict_reference": true,
+      "different_cpu_models": true,
+      "same_native_embedding": false,
+      "same_native_distance_digest": false
+    },
+    {
+      "a": "b",
+      "b": "c",
+      "same_dataset": true,
+      "same_input": true,
+      "same_strict_reference": true,
+      "different_cpu_models": true,
+      "same_native_embedding": false,
+      "same_native_distance_digest": false
+    },
+    {
+      "a": "b",
+      "b": "d",
+      "same_dataset": true,
+      "same_input": true,
+      "same_strict_reference": true,
+      "different_cpu_models": true,
+      "same_native_embedding": false,
+      "same_native_distance_digest": false
+    },
+    {
+      "a": "c",
+      "b": "d",
+      "same_dataset": true,
+      "same_input": true,
+      "same_strict_reference": true,
+      "different_cpu_models": true,
+      "same_native_embedding": false,
+      "same_native_distance_digest": false
+    }
+  ],
+  "hosts": [
+    {
+      "protocol": "real-fmri-matched-umap-v1",
+      "replica": "a",
+      "source": "ADHD-200 INDI public S3 fMRIPrep CIFTI derivatives",
+      "dataset_fingerprint": "3d33d692a11d425716cc3dfd7e921d687bc004f2357fc6eae8faccb96c2df69d",
+      "subjects": 40,
+      "frames": 6683,
+      "settings": {
+        "n_neighbors": 31,
+        "min_dist": 0.1,
+        "random_state": 42,
+        "n_components": 2,
+        "n_jobs": 1,
+        "metric": "euclidean"
+      },
+      "filter_cutoff": 0.1136,
+      "strict": {
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": "generic",
+        "numpy_dispatchable_active": [],
+        "numpy_disable_requested": "SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_KNL,AVX512_KNM,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL",
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "6f9ad344542fbf41e239cb2b6fd8affb42955e9af347a05d1bfc090edcc2e625",
+        "fit_embedding_sha256": "1ab12b9b542953a97633ba8dc34fedef93bd9ee1091f99a1392e4d296cd232c0",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "8f9bf11f607fbd1e01f8a81663974f0a1c933358d63dabc09ec84aff5bb062fd",
+        "curve_ab": [
+          1.5769434601962196,
+          0.8950608779914887
+        ],
+        "profile": "strict"
+      },
+      "native": {
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Cooperlake",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Cooperlake",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": null,
+        "numpy_dispatchable_active": [
+          "SSSE3",
+          "SSE41",
+          "POPCNT",
+          "SSE42",
+          "AVX",
+          "F16C",
+          "FMA3",
+          "AVX2",
+          "AVX512F",
+          "AVX512CD",
+          "AVX512_SKX",
+          "AVX512_CLX",
+          "AVX512_CNL",
+          "AVX512_ICL"
+        ],
+        "numpy_disable_requested": null,
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "7640f949bb78f70d1e51e64f544519432a1b23a90de4bd9795d72dc3a133ac67",
+        "fit_embedding_sha256": "fd28e3646fbc743df06b75cb7fb679e427f1d3133d84d616b926718bd206f315",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "2ae5c454eb19dd0a7be0565edcd36b54fdb42d341dd2509eb373aba2a3c7f4f6",
+        "curve_ab": [
+          1.5769434601962196,
+          0.8950608779914887
+        ],
+        "profile": "native"
+      },
+      "raw_rmse_to_strict": 0.6966440668483305,
+      "aligned_rmse_to_strict": 0.25919118368127203,
+      "distance_rank_correlation_to_strict": 0.9923480744470103,
+      "strict_distance_summary": {
+        "quantiles_10_50_90": [
+          1.2054213570092462,
+          3.31129372691017,
+          6.667914195297084
+        ],
+        "rounded_distance_sha256": "02b11bef8bc9608e8f589ef345a5143a406bc7667a5e2cff5dd630b42689eb18"
+      },
+      "native_distance_summary": {
+        "quantiles_10_50_90": [
+          1.2015787188613853,
+          3.3110107470506227,
+          6.67197403527455
+        ],
+        "rounded_distance_sha256": "7bbf5560326f5d053d81eb2175a6ebef617bc9c6601d313bb22483612c5fb561"
+      },
+      "density_range": [
+        -11.0,
+        12.0
+      ],
+      "density_bins": 64,
+      "privacy": "Only pooled, thresholded counts, hashes and aggregate metrics. No individual coordinates, labels or subject identifiers."
+    },
+    {
+      "protocol": "real-fmri-matched-umap-v1",
+      "replica": "b",
+      "source": "ADHD-200 INDI public S3 fMRIPrep CIFTI derivatives",
+      "dataset_fingerprint": "3d33d692a11d425716cc3dfd7e921d687bc004f2357fc6eae8faccb96c2df69d",
+      "subjects": 40,
+      "frames": 6683,
+      "settings": {
+        "n_neighbors": 31,
+        "min_dist": 0.1,
+        "random_state": 42,
+        "n_components": 2,
+        "n_jobs": 1,
+        "metric": "euclidean"
+      },
+      "filter_cutoff": 0.1136,
+      "strict": {
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": "generic",
+        "numpy_dispatchable_active": [],
+        "numpy_disable_requested": "SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_KNL,AVX512_KNM,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL",
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "6f9ad344542fbf41e239cb2b6fd8affb42955e9af347a05d1bfc090edcc2e625",
+        "fit_embedding_sha256": "1ab12b9b542953a97633ba8dc34fedef93bd9ee1091f99a1392e4d296cd232c0",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "8f9bf11f607fbd1e01f8a81663974f0a1c933358d63dabc09ec84aff5bb062fd",
+        "curve_ab": [
+          1.5769434601962196,
+          0.8950608779914887
+        ],
+        "profile": "strict"
+      },
+      "native": {
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Zen",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Zen",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": null,
+        "numpy_dispatchable_active": [
+          "SSSE3",
+          "SSE41",
+          "POPCNT",
+          "SSE42",
+          "AVX",
+          "F16C",
+          "FMA3",
+          "AVX2"
+        ],
+        "numpy_disable_requested": null,
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "6c1ea892a941b453ac1c1d24152006737dcb93d6b74802218319bb418bf16c5f",
+        "fit_embedding_sha256": "24e01beb68d2fd0d08775a72984b8726e6149734d679647c14258d957e43a71a",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "3c4e255ba5e8af99624af32ae4d72523cc171a4f38f64ed0b8b45ecae7efc238",
+        "curve_ab": [
+          1.5769434604035877,
+          0.8950608780665811
+        ],
+        "profile": "native"
+      },
+      "raw_rmse_to_strict": 0.4512148328110668,
+      "aligned_rmse_to_strict": 0.22816620839151472,
+      "distance_rank_correlation_to_strict": 0.9941160952361322,
+      "strict_distance_summary": {
+        "quantiles_10_50_90": [
+          1.2054213570092462,
+          3.31129372691017,
+          6.667914195297084
+        ],
+        "rounded_distance_sha256": "02b11bef8bc9608e8f589ef345a5143a406bc7667a5e2cff5dd630b42689eb18"
+      },
+      "native_distance_summary": {
+        "quantiles_10_50_90": [
+          1.2032637718778099,
+          3.311660126803208,
+          6.647700846561388
+        ],
+        "rounded_distance_sha256": "7ae25d4b2aea8137fe104a61506cf2e84c49ba5fae93e0597efcebf853f56b2c"
+      },
+      "density_range": [
+        -11.0,
+        12.0
+      ],
+      "density_bins": 64,
+      "privacy": "Only pooled, thresholded counts, hashes and aggregate metrics. No individual coordinates, labels or subject identifiers."
+    },
+    {
+      "protocol": "real-fmri-matched-umap-v1",
+      "replica": "c",
+      "source": "ADHD-200 INDI public S3 fMRIPrep CIFTI derivatives",
+      "dataset_fingerprint": "3d33d692a11d425716cc3dfd7e921d687bc004f2357fc6eae8faccb96c2df69d",
+      "subjects": 40,
+      "frames": 6683,
+      "settings": {
+        "n_neighbors": 31,
+        "min_dist": 0.1,
+        "random_state": 42,
+        "n_components": 2,
+        "n_jobs": 1,
+        "metric": "euclidean"
+      },
+      "filter_cutoff": 0.1136,
+      "strict": {
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": "generic",
+        "numpy_dispatchable_active": [],
+        "numpy_disable_requested": "SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_KNL,AVX512_KNM,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL",
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "6f9ad344542fbf41e239cb2b6fd8affb42955e9af347a05d1bfc090edcc2e625",
+        "fit_embedding_sha256": "1ab12b9b542953a97633ba8dc34fedef93bd9ee1091f99a1392e4d296cd232c0",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "8f9bf11f607fbd1e01f8a81663974f0a1c933358d63dabc09ec84aff5bb062fd",
+        "curve_ab": [
+          1.5769434601962196,
+          0.8950608779914887
+        ],
+        "profile": "strict"
+      },
+      "native": {
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Cooperlake",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Cooperlake",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": null,
+        "numpy_dispatchable_active": [
+          "SSSE3",
+          "SSE41",
+          "POPCNT",
+          "SSE42",
+          "AVX",
+          "F16C",
+          "FMA3",
+          "AVX2",
+          "AVX512F",
+          "AVX512CD",
+          "AVX512_SKX",
+          "AVX512_CLX",
+          "AVX512_CNL",
+          "AVX512_ICL"
+        ],
+        "numpy_disable_requested": null,
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "7640f949bb78f70d1e51e64f544519432a1b23a90de4bd9795d72dc3a133ac67",
+        "fit_embedding_sha256": "fd28e3646fbc743df06b75cb7fb679e427f1d3133d84d616b926718bd206f315",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "2ae5c454eb19dd0a7be0565edcd36b54fdb42d341dd2509eb373aba2a3c7f4f6",
+        "curve_ab": [
+          1.5769434601962196,
+          0.8950608779914887
+        ],
+        "profile": "native"
+      },
+      "raw_rmse_to_strict": 0.6966440668483305,
+      "aligned_rmse_to_strict": 0.25919118368127203,
+      "distance_rank_correlation_to_strict": 0.9923480744470103,
+      "strict_distance_summary": {
+        "quantiles_10_50_90": [
+          1.2054213570092462,
+          3.31129372691017,
+          6.667914195297084
+        ],
+        "rounded_distance_sha256": "02b11bef8bc9608e8f589ef345a5143a406bc7667a5e2cff5dd630b42689eb18"
+      },
+      "native_distance_summary": {
+        "quantiles_10_50_90": [
+          1.2015787188613853,
+          3.3110107470506227,
+          6.67197403527455
+        ],
+        "rounded_distance_sha256": "7bbf5560326f5d053d81eb2175a6ebef617bc9c6601d313bb22483612c5fb561"
+      },
+      "density_range": [
+        -11.0,
+        12.0
+      ],
+      "density_bins": 64,
+      "privacy": "Only pooled, thresholded counts, hashes and aggregate metrics. No individual coordinates, labels or subject identifiers."
+    },
+    {
+      "protocol": "real-fmri-matched-umap-v1",
+      "replica": "d",
+      "source": "ADHD-200 INDI public S3 fMRIPrep CIFTI derivatives",
+      "dataset_fingerprint": "3d33d692a11d425716cc3dfd7e921d687bc004f2357fc6eae8faccb96c2df69d",
+      "subjects": 40,
+      "frames": 6683,
+      "settings": {
+        "n_neighbors": 31,
+        "min_dist": 0.1,
+        "random_state": 42,
+        "n_components": 2,
+        "n_jobs": 1,
+        "metric": "euclidean"
+      },
+      "filter_cutoff": 0.1136,
+      "strict": {
+        "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Haswell",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": "generic",
+        "numpy_dispatchable_active": [],
+        "numpy_disable_requested": "SSSE3,SSE41,POPCNT,SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_KNL,AVX512_KNM,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL",
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "6f9ad344542fbf41e239cb2b6fd8affb42955e9af347a05d1bfc090edcc2e625",
+        "fit_embedding_sha256": "1ab12b9b542953a97633ba8dc34fedef93bd9ee1091f99a1392e4d296cd232c0",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "8f9bf11f607fbd1e01f8a81663974f0a1c933358d63dabc09ec84aff5bb062fd",
+        "curve_ab": [
+          1.5769434601962196,
+          0.8950608779914887
+        ],
+        "profile": "strict"
+      },
+      "native": {
+        "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "python": "3.12.10",
+        "machine": "x86_64",
+        "libraries": {
+          "numpy": "1.26.4",
+          "scipy": "1.13.1",
+          "nilearn": "0.10.4",
+          "scikit-learn": "1.5.2",
+          "umap-learn": "0.5.7",
+          "numba": "0.60.0",
+          "xgboost-cpu": "2.1.4",
+          "llvmlite": "0.43.0",
+          "pynndescent": "0.5.13",
+          "threadpoolctl": "3.5.0"
+        },
+        "threadpools": [
+          {
+            "internal_api": "openblas",
+            "version": "0.3.23.dev",
+            "architecture": "Prescott",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openblas",
+            "version": "0.3.27",
+            "architecture": "Cooperlake",
+            "num_threads": 1
+          },
+          {
+            "internal_api": "openmp",
+            "version": null,
+            "architecture": null,
+            "num_threads": 1
+          }
+        ],
+        "numba_target": null,
+        "numpy_dispatchable_active": [
+          "SSSE3",
+          "SSE41",
+          "POPCNT",
+          "SSE42",
+          "AVX",
+          "F16C",
+          "FMA3",
+          "AVX2",
+          "AVX512F",
+          "AVX512CD",
+          "AVX512_SKX",
+          "AVX512_CLX",
+          "AVX512_CNL",
+          "AVX512_ICL"
+        ],
+        "numpy_disable_requested": null,
+        "input_sha256": "a81d4346ea2f8c563717d3d26dcace90e171c7030490a2611ee1b1666e96d311",
+        "embedding_sha256": "20d701def78e6cd1ca48917b9cdb243ce7f1ae277c451475be67e1c44870ef42",
+        "fit_embedding_sha256": "35b53033749961162523bb037c946ef605f51042c2bff37d8ae80dd9d4ad4e2d",
+        "graph_indices_sha256": "9acc840093b3f3a4bdca21219832164b5fa92b23950b1c0696e5ee0f34b4c96a",
+        "graph_indptr_sha256": "18e95a0d79d7f76e3e4f466e4fa6a31a65d86124c69082d896b50ebe8ab57d5a",
+        "graph_weights_sha256": "3c4e255ba5e8af99624af32ae4d72523cc171a4f38f64ed0b8b45ecae7efc238",
+        "curve_ab": [
+          1.5769434601962196,
+          0.8950608779914887
+        ],
+        "profile": "native"
+      },
+      "raw_rmse_to_strict": 0.5065723508067076,
+      "aligned_rmse_to_strict": 0.23140117225348703,
+      "distance_rank_correlation_to_strict": 0.9936548279244043,
+      "strict_distance_summary": {
+        "quantiles_10_50_90": [
+          1.2054213570092462,
+          3.31129372691017,
+          6.667914195297084
+        ],
+        "rounded_distance_sha256": "02b11bef8bc9608e8f589ef345a5143a406bc7667a5e2cff5dd630b42689eb18"
+      },
+      "native_distance_summary": {
+        "quantiles_10_50_90": [
+          1.1979102254258551,
+          3.3191010563967067,
+          6.671887253354023
+        ],
+        "rounded_distance_sha256": "69419def226dc8c121345b2e845cdffa679f65592e8641e94047e710247f5a55"
+      },
+      "density_range": [
+        -11.0,
+        12.0
+      ],
+      "density_bins": 64,
+      "privacy": "Only pooled, thresholded counts, hashes and aggregate metrics. No individual coordinates, labels or subject identifiers."
+    }
+  ],
+  "selected_pair": {
+    "a": "a",
+    "b": "b",
+    "same_dataset": true,
+    "same_input": true,
+    "same_strict_reference": true,
+    "different_cpu_models": true,
+    "same_native_embedding": false,
+    "same_native_distance_digest": false
+  }
+}
