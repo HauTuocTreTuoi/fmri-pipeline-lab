@@ -1,0 +1,1678 @@
+{
+ "native_jobs": [
+  {
+   "job": 1,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 2,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 3,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 4,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 5,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 6,
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "kernels": [
+    "Prescott",
+    "SkylakeX"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 7,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 8,
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "kernels": [
+    "Prescott",
+    "SkylakeX"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 9,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 10,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 11,
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "kernels": [
+    "Prescott",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 12,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 13,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 14,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 15,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 16,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 17,
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "kernels": [
+    "Prescott",
+    "SkylakeX"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 18,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 19,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 20,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 21,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 22,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 23,
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 24,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 25,
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "kernels": [
+    "Prescott",
+    "SkylakeX"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 26,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 27,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 28,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 29,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 30,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 31,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 32,
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "kernels": [
+    "Prescott",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 33,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 34,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 35,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 36,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 37,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 38,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 39,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 40,
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 45.0,
+     "balancedMean": 45.0,
+     "loo": 0.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 41,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 42,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 43,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 44,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 45,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 46,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 47,
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 48,
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "kernels": [
+    "Zen",
+    "Zen"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 50.0,
+     "balancedMean": 50.0,
+     "loo": 52.5
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 49,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  },
+  {
+   "job": 50,
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "kernels": [
+    "Cooperlake",
+    "Cooperlake"
+   ],
+   "scores": {
+    "all": {
+     "mean": 52.5,
+     "balancedMean": 52.5,
+     "loo": 40.0
+    },
+    "pde": {
+     "mean": 60.0,
+     "balancedMean": 60.0,
+     "loo": 60.0
+    },
+    "selected": {
+     "mean": 37.5,
+     "balancedMean": 37.5,
+     "loo": null
+    }
+   }
+  }
+ ],
+ "seed_check": [
+  [
+   [
+    42,
+    "floor",
+    45
+   ],
+   [
+    42,
+    "ceil",
+    42.5
+   ],
+   [
+    43,
+    "floor",
+    47.5
+   ],
+   [
+    43,
+    "ceil",
+    50
+   ],
+   [
+    44,
+    "floor",
+    40
+   ],
+   [
+    44,
+    "ceil",
+    60
+   ]
+  ],
+  [
+   [
+    42,
+    "floor",
+    45
+   ],
+   [
+    42,
+    "ceil",
+    55
+   ],
+   [
+    43,
+    "floor",
+    47.5
+   ],
+   [
+    43,
+    "ceil",
+    42.5
+   ],
+   [
+    44,
+    "floor",
+    47.5
+   ],
+   [
+    44,
+    "ceil",
+    47.5
+   ]
+  ],
+  [
+   [
+    42,
+    "floor",
+    60
+   ],
+   [
+    42,
+    "ceil",
+    45
+   ],
+   [
+    43,
+    "floor",
+    50
+   ],
+   [
+    43,
+    "ceil",
+    45
+   ],
+   [
+    44,
+    "floor",
+    52.5
+   ],
+   [
+    44,
+    "ceil",
+    47.5
+   ]
+  ]
+ ],
+ "graph": {
+  "native_graph": {
+   "graph_equal": false,
+   "predictions_equal": {
+    "fivefold": false,
+    "loo": false
+   },
+   "acc": {
+    "ubuntu-24.04": [
+     42.5,
+     0
+    ],
+    "windows-2025": [
+     52.5,
+     57.5
+    ]
+   }
+  },
+  "calibration_only": {
+   "graph_equal": false,
+   "predictions_equal": {
+    "fivefold": false,
+    "loo": false
+   },
+   "acc": {
+    "ubuntu-24.04": [
+     47.5,
+     0
+    ],
+    "windows-2025": [
+     50,
+     10
+    ]
+   }
+  },
+  "edge_only": {
+   "graph_equal": true,
+   "predictions_equal": {
+    "fivefold": true,
+    "loo": true
+   },
+   "acc": {
+    "ubuntu-24.04": [
+     47.5,
+     7.5
+    ],
+    "windows-2025": [
+     47.5,
+     7.5
+    ]
+   }
+  },
+  "both": {
+   "graph_equal": true,
+   "predictions_equal": {
+    "fivefold": true,
+    "loo": true
+   },
+   "acc": {
+    "ubuntu-24.04": [
+     50,
+     5
+    ],
+    "windows-2025": [
+     50,
+     5
+    ]
+   }
+  }
+ },
+ "profiles": {
+  "40": {
+   "strict": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 52.5,
+      "balancedMean": 52.5,
+      "loo": 40
+     },
+     "pde": {
+      "mean": 45,
+      "balancedMean": 45,
+      "loo": 45
+     },
+     "selected": {
+      "mean": 37.5,
+      "balancedMean": 37.5,
+      "loo": null
+     }
+    },
+    "zeros": 35,
+    "runtime_ratio": 1,
+    "first_difference": null,
+    "within_profile_match": true,
+    "reference_match": true
+   },
+   "numpy-avx2": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 52.5,
+      "balancedMean": 52.5,
+      "loo": 40
+     },
+     "pde": {
+      "mean": 45,
+      "balancedMean": 45,
+      "loo": 45
+     },
+     "selected": {
+      "mean": 37.5,
+      "balancedMean": 37.5,
+      "loo": null
+     }
+    },
+    "zeros": 35,
+    "runtime_ratio": 1.0044340114762649,
+    "first_difference": null,
+    "within_profile_match": true,
+    "reference_match": true
+   },
+   "numba-haswell": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 52.5,
+      "balancedMean": 52.5,
+      "loo": 40
+     },
+     "pde": {
+      "mean": 45,
+      "balancedMean": 45,
+      "loo": 0
+     },
+     "selected": {
+      "mean": 37.5,
+      "balancedMean": 37.5,
+      "loo": null
+     }
+    },
+    "zeros": 37,
+    "runtime_ratio": 1.0351888667992049,
+    "first_difference": "graph_weights",
+    "within_profile_match": true,
+    "reference_match": false
+   },
+   "combined-avx2": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 52.5,
+      "balancedMean": 52.5,
+      "loo": 40
+     },
+     "pde": {
+      "mean": 45,
+      "balancedMean": 45,
+      "loo": 0
+     },
+     "selected": {
+      "mean": 37.5,
+      "balancedMean": 37.5,
+      "loo": null
+     }
+    },
+    "zeros": 37,
+    "runtime_ratio": 1.0365805168986084,
+    "first_difference": "graph_weights",
+    "within_profile_match": true,
+    "reference_match": false
+   },
+   "blas-2threads": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 52.5,
+      "balancedMean": 52.5,
+      "loo": 40
+     },
+     "pde": {
+      "mean": 55,
+      "balancedMean": 54.99999999999999,
+      "loo": 55.00000000000001
+     },
+     "selected": {
+      "mean": 37.5,
+      "balancedMean": 37.5,
+      "loo": null
+     }
+    },
+    "zeros": 36,
+    "runtime_ratio": 0.9978131212723658,
+    "first_difference": "pca",
+    "within_profile_match": true,
+    "reference_match": false
+   }
+  },
+  "187": {
+   "strict": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 56.65718349928877,
+      "balancedMean": 56.58195970695971,
+      "loo": 57.21925133689839
+     },
+     "pde": {
+      "mean": 49.189189189189186,
+      "balancedMean": 48.832417582417584,
+      "loo": 4.81283422459893
+     },
+     "selected": {
+      "mean": 57.16927453769559,
+      "balancedMean": 57.160027472527474,
+      "loo": null
+     }
+    },
+    "zeros": 169,
+    "runtime_ratio": 1,
+    "first_difference": null,
+    "within_profile_match": true,
+    "reference_match": true
+   },
+   "numpy-avx2": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 56.65718349928877,
+      "balancedMean": 56.58195970695971,
+      "loo": 57.21925133689839
+     },
+     "pde": {
+      "mean": 49.189189189189186,
+      "balancedMean": 48.832417582417584,
+      "loo": 4.81283422459893
+     },
+     "selected": {
+      "mean": 57.16927453769559,
+      "balancedMean": 57.160027472527474,
+      "loo": null
+     }
+    },
+    "zeros": 169,
+    "runtime_ratio": 1.0020377917747314,
+    "first_difference": null,
+    "within_profile_match": true,
+    "reference_match": true
+   },
+   "numba-haswell": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 56.65718349928877,
+      "balancedMean": 56.58195970695971,
+      "loo": 57.21925133689839
+     },
+     "pde": {
+      "mean": 47.55334281650071,
+      "balancedMean": 46.812042124542124,
+      "loo": 49.73262032085562
+     },
+     "selected": {
+      "mean": 57.16927453769559,
+      "balancedMean": 57.160027472527474,
+      "loo": null
+     }
+    },
+    "zeros": 171,
+    "runtime_ratio": 1.0190811411633938,
+    "first_difference": "graph_weights",
+    "within_profile_match": true,
+    "reference_match": false
+   },
+   "combined-avx2": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 56.65718349928877,
+      "balancedMean": 56.58195970695971,
+      "loo": 57.21925133689839
+     },
+     "pde": {
+      "mean": 47.55334281650071,
+      "balancedMean": 46.812042124542124,
+      "loo": 49.73262032085562
+     },
+     "selected": {
+      "mean": 57.16927453769559,
+      "balancedMean": 57.160027472527474,
+      "loo": null
+     }
+    },
+    "zeros": 171,
+    "runtime_ratio": 1.008892182289737,
+    "first_difference": "graph_weights",
+    "within_profile_match": true,
+    "reference_match": false
+   },
+   "blas-2threads": {
+    "runs": 3,
+    "scores": {
+     "all": {
+      "mean": 56.65718349928877,
+      "balancedMean": 56.58195970695971,
+      "loo": 57.21925133689839
+     },
+     "pde": {
+      "mean": 49.189189189189186,
+      "balancedMean": 47.91666666666667,
+      "loo": 50.80213903743316
+     },
+     "selected": {
+      "mean": 57.16927453769559,
+      "balancedMean": 57.160027472527474,
+      "loo": null
+     }
+    },
+    "zeros": 171,
+    "runtime_ratio": 0.9915200339198643,
+    "first_difference": "pca",
+    "within_profile_match": true,
+    "reference_match": false
+   }
+  }
+ }
+}

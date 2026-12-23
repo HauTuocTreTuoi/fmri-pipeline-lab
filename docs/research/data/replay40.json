@@ -1,0 +1,102 @@
+{
+  "paper_40.npz": {
+    "all": {
+      "correct": 23,
+      "accuracy": 0.575,
+      "auc": 0.6174999999999999,
+      "columns_per_fold": [
+        210,
+        210,
+        210,
+        210,
+        210
+      ]
+    },
+    "pde": {
+      "correct": 30,
+      "accuracy": 0.75,
+      "auc": 0.77125,
+      "columns_per_fold": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "training_selection": {
+      "correct": 26,
+      "accuracy": 0.65,
+      "auc": 0.7325,
+      "columns_per_fold": [
+        15,
+        2,
+        2,
+        13,
+        2
+      ]
+    },
+    "global_selection": {
+      "correct": 36,
+      "accuracy": 0.9,
+      "auc": 0.9125,
+      "columns_per_fold": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    }
+  },
+  "features_40.npz": {
+    "all": {
+      "correct": 23,
+      "accuracy": 0.575,
+      "auc": 0.575,
+      "columns_per_fold": [
+        210,
+        210,
+        210,
+        210,
+        210
+      ]
+    },
+    "pde": {
+      "correct": 20,
+      "accuracy": 0.5,
+      "auc": 0.42374999999999996,
+      "columns_per_fold": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "training_selection": {
+      "correct": 29,
+      "accuracy": 0.725,
+      "auc": 0.7375,
+      "columns_per_fold": [
+        14,
+        2,
+        5,
+        8,
+        2
+      ]
+    },
+    "global_selection": {
+      "correct": 35,
+      "accuracy": 0.875,
+      "auc": 0.8725,
+      "columns_per_fold": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  }
+}

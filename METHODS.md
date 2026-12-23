@@ -1,5 +1,7 @@
 # Reading the experiments
 
+[Research walkthrough](docs/research/README.md) · [Results and ROC AUC](docs/research/RESULTS.md) · [Reproducing the figures](docs/research/code/README.md) · [Using the app](RUNNING.md)
+
 The **Overview** and the first part of **Compare** display fixed aggregate measurements from the earlier project. The **Results** explorer and the local run comparison use new outputs from the computer running the app. The two sources are intentionally distinct. No participant-level records are embedded in the dashboard.
 
 ## What changed across environments?
@@ -36,7 +38,7 @@ The 40-scan mode downloads the [Nilearn ADHD-200 subset](https://nilearn.github.
 5. **Solver provenance.** Without the original verified modules, the independent solver uses local polynomial derivatives, discards edge bands, ranks terms using ridge regression, and selects a sparse refit on held-out grid points. It is a separate estimator from [PDE-FIND](https://github.com/snagcliffs/PDE-FIND). The optional study path uses the original local 40-subject routines or the NYU system builder and STRidge. The surrounding runner, model selection and package versions can still differ from the earlier study.
 6. **Validation.** Each model sees the same outer splits. Accuracy is the mean of the fold accuracies, then averaged across repeats. Balanced accuracy is calculated from all out-of-fold predictions in a repeat. A confusion matrix shows raw counts for one repeat, so its pooled accuracy may differ slightly from the unweighted mean when fold sizes differ.
 
-The optional connectivity selector follows a ridge elimination path, using the leave-one-out smoother identity to score each subset along that path. The default runs this procedure inside each outer training fold. **Global** fits once on the whole cohort and is retained only for historical comparison. The earlier validation check found 87.5% versus 72.5% on one 40-subject partition and 72.17% versus 54.34% in ten paired NYU splits. Those are separate historical experiments. Even with training-fold selection, group CanICA and UMAP can use the full cohort. A strictly inductive estimate requires learning all shared transformations on training subjects only.
+The optional connectivity selector follows a ridge elimination path, using the leave-one-out smoother identity to score each subset along that path. The default runs this procedure inside each outer training fold. **Global** fits once on the whole cohort and is retained only for historical comparison. The earlier validation check found 87.5% versus 72.5% on one 40-subject partition and 72.17% versus 54.34% in ten paired NYU splits. Those are separate historical experiments. The [200-repeat extension](docs/research/RESULTS.md#nyu-226) repeats the original leave-one-out ranking procedure inside each training fold and saves mean ROC curves. The app's faster common-path selector can give different subsets. Even with training-fold selection, group CanICA and UMAP can use the full cohort. A strictly inductive estimate requires learning all shared transformations on training subjects only.
 
 ## Repeating an experiment
 

@@ -1,0 +1,99 @@
+{
+  "source": "Public ADHD-200 derivatives (new experiment)",
+  "settings": {
+    "cohort": 40,
+    "mode": "public",
+    "neighbors": 31,
+    "distance": 0.1,
+    "seed": 42,
+    "cutoff": 0.1136,
+    "cost": 2.5,
+    "selection": "within",
+    "folds": 5,
+    "repeats": 1,
+    "splitSeed": 0,
+    "shuffle": false,
+    "terms": "pair",
+    "kernel": "rbf"
+  },
+  "status": "completed",
+  "platform": "Linux",
+  "subjects": 40,
+  "adhd": 20,
+  "frames": 6683,
+  "solver": "Independent solver",
+  "elapsed": 3579.43,
+  "environment": {
+    "python": "3.12.16",
+    "os": "Linux",
+    "machine": "x86_64",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.13.1",
+      "nilearn": "0.10.4",
+      "scikit-learn": "1.5.2",
+      "umap-learn": "0.5.7",
+      "numba": "0.60.0",
+      "xgboost": "2.1.4"
+    },
+    "threadpools": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.23.dev",
+        "architecture": "Cooperlake",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openblas",
+        "version": "0.3.27",
+        "architecture": "Cooperlake",
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openmp",
+        "version": null,
+        "architecture": null,
+        "num_threads": 1
+      },
+      {
+        "internal_api": "openmp",
+        "version": null,
+        "architecture": null,
+        "num_threads": 1
+      }
+    ]
+  },
+  "source_manifest": {
+    "source": "ADHD-200 INDI public S3 fMRIPrep CIFTI derivatives",
+    "source_url": "https://fcp-indi.s3.amazonaws.com/data/Projects/ADHD200/Outputs/fmriprep/fmriprep/",
+    "method": "Schaefer 100 cortical parcel means, linear detrend, per-parcel z-score, group PCA to 20",
+    "atlas_mesh": "fsaverage5 (10242 vertices per hemisphere)",
+    "atlas_git_blobs": {
+      "lh": "463acda4f6c3ae5db4efe1dc03a07d8c95e4c90a",
+      "rh": "9ff340896e1766c86d8b7ea680a5a0110654477c"
+    },
+    "selection": "Balanced 20/20; prefer original Nilearn IDs when available, fill in sorted ID order",
+    "nilearn_id_overlap": 19,
+    "eligible_subjects": 40,
+    "dataset_fingerprint": "3d33d692a11d425716cc3dfd7e921d687bc004f2357fc6eae8faccb96c2df69d"
+  },
+  "input_digest": "59ea26b697b722f8a6ccf5baa5979c15c6d254b9afe6a7e0a75714970706bf15",
+  "split_digest": "5a6c21b03bf5cd24cc0e8216ad2f28ba5a0330e5fe046e4f560578a2acbbfd1d",
+  "scores": {
+    "all": {
+      "mean": 52.5,
+      "balancedMean": 52.5,
+      "loo": 40.0
+    },
+    "pde": {
+      "mean": 60.0,
+      "balancedMean": 60.0,
+      "loo": 60.0
+    },
+    "selected": {
+      "mean": 37.5,
+      "balancedMean": 37.5,
+      "loo": null
+    }
+  }
+}
