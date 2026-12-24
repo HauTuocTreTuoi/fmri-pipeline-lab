@@ -38,7 +38,7 @@ Two repeated Linux passes have exact embedding, PDE and prediction hashes for ev
 
 ## Independent local verification
 
-An additional local Linux first pass on the public 40 matched the hosted Linux filtered-input hash, graph hash, and every embedding, PDE and prediction digest across all seven conditions. This is a byte-identical-input verification between two execution environments, independent of the Windows comparison.
+Two additional local Linux passes on the public 40 matched the hosted Linux filtered-input hash, graph hash, and every embedding, PDE and prediction digest across all seven conditions. This is a byte-identical-input verification between two execution environments, independent of the Windows comparison. [Local aggregate evidence](data/reduction-benchmark-local-40.json). An optional local NYU rerun reached the same filtered-input and fold digests as hosted Linux, but was stopped before model completion after both hosted NYU jobs succeeded; it is not counted as a completed rerun.
 
 ## Interpretation
 
