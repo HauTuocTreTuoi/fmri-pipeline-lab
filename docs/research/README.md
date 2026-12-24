@@ -1,4 +1,4 @@
-# Can we reproduce ADHD predictions from resting-state fMRI?
+# fMRI Pipeline Reproducibility
 
 [Project home](../../README.md) · [Slides](reading/ADHD_fMRI_Two_Archives.pdf) · [PowerPoint with speaker notes](reading/ADHD_fMRI_Two_Archives.pptx) · [Figure guide](reading/Research_companion.pdf) · [Full report](reading/NYU_fMRI_Reproducibility_Report.pdf) · [Results](RESULTS.md)
 
@@ -6,16 +6,16 @@
 
 ### Follow the six-slide presentation
 
-| Slides | Question to discuss | Companion |
+| Slide | Topic | Companion |
 | --- | --- | --- |
-| 1 | [Research question and cohorts](#cohorts) | Page 1 |
-| 2 | [How a scan becomes a prediction](#how-a-scan-becomes-a-prediction) | Page 1 |
-| 3 | [Which part of the 75% result can we replay?](#restarting-the-original-study) | Page 1 |
-| 4 | [How did accuracy and ROC AUC change in NYU?](#accuracy-and-roc-auc) | Pages 2–3 |
-| 5 | [Why did the maps and individual predictions differ?](#the-umap-comparison) · [Paired predictions](#agreement-between-computers) | Pages 4–6 |
-| 6 | [What does reproducibility mean for the next study?](#robustness-and-next-steps) | Pages 3, 6–7 |
+| 1 | [Cohorts](#cohorts), [method](#how-a-scan-becomes-a-prediction) and [original replication](#restarting-the-original-study) | Page 1 |
+| 2 | [NYU classification results and ROC curves](#accuracy-and-roc-auc) | Pages 1–2 |
+| 3 | [Feature selection](#why-the-72-estimate-changed) and [split sensitivity](#robustness-and-next-steps) | Page 3 |
+| 4 | [UMAP](#the-umap-comparison), [cross-platform agreement](#agreement-between-computers) and [hosted tests](RESULTS.md#numerical-controls) | Pages 4–5 |
+| 5 | [Numerical controls and seed sensitivity](RESULTS.md#numerical-controls) | Page 6 |
+| 6 | [Feature limitations, tuning and next experiment](#robustness-and-next-steps) | Page 7 |
 
-The six-slide deck condenses the 22 December report and incorporates the 23 December companion's measured AMD–Intel UMAP comparison and 200-partition selection check. Speaker notes are included on every slide. The extended report and companion are unchanged; their references to the earlier slide numbering refer to the [archived 21-slide PowerPoint](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pptx) and [PDF](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pdf). No installation is needed to read the figures.
+The six-slide deck, **fMRI Pipeline Reproducibility**, covers all seven pages of the 23 December illustrated companion, including its ten original figures, with the context from the 22 December report. Speaker notes are included on every slide. The extended report and companion are unchanged; their references to the earlier slide numbering refer to the [archived 21-slide PowerPoint](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pptx) and [PDF](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pdf). No installation is needed to read the figures.
 
 ## Cohorts
 
@@ -32,7 +32,7 @@ Eight people overlap between the original study and the NYU extension. Nineteen 
 
 ### How a scan becomes a prediction
 
-**Slide 2 · Report sections 2.3–2.5.** For each person the input is a table with time down the rows and 20 brain signals across the columns. We compared two ways of summarizing that table.
+**Slide 1 · Report sections 2.3–2.5.** For each person the input is a table with time down the rows and 20 brain signals across the columns. We compared two ways of summarizing that table.
 
 | | Correlation features | PDE coefficients |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Eight people overlap between the original study and the NYU extension. Nineteen 
 
 ## The UMAP comparison
 
-**Slide 5 · Extended figure.** Uniform Manifold Approximation and Projection (UMAP) places frames with similar signal patterns near one another. The two axes have no anatomical units. Within one run the frames share a fitted map. Neither axis denotes a participant or a diagnosis.
+**Slide 4 · Companion page 4.** Uniform Manifold Approximation and Projection (UMAP) places frames with similar signal patterns near one another. The two axes have no anatomical units. Within one run the frames share a fitted map. Neither axis denotes a participant or a diagnosis.
 
 ![Six measured density maps showing native CPU outputs, the strict reference, aligned CPU outputs and their absolute difference](figures/umap.png)
 
@@ -58,13 +58,13 @@ The shapes remain broadly similar. The measured distances between sampled pairs 
 
 ### Why a small geometric change can matter
 
-**Slides 2 and 5 · Extended background.** Let $x$ be the first UMAP coordinate and $u$ the second. For each participant, XGBoost estimates $u(x,t)$ using the frame number $t$. The PDE fit estimates two coefficients that multiply $u_{xx}$ and $u u_{xx}$.
+**Slides 1, 4 and 6 · Extended background.** Let $x$ be the first UMAP coordinate and $u$ the second. For each participant, XGBoost estimates $u(x,t)$ using the frame number $t$. The PDE fit estimates two coefficients that multiply $u_{xx}$ and $u u_{xx}$.
 
 If the horizontal axis alone is stretched to $x'=2x$, the same surface has $u_{x'x'}=u_{xx}/4$. Its curvature coefficients would need to be four times larger to express the same contributions. This is an illustration of the units in the equation. We did not measure a twofold stretch in these maps. A uniform change in scale can also be absorbed by some classifiers. Nonuniform changes, refitting and thresholding can affect people differently.
 
 ## Restarting the original study
 
-**Slide 3 · Report Table 4.** We held the 40 people and their five test groups fixed. The top three rows show the effect of changing the saved input. The bottom two rows begin a separate comparison with the same refitted regional signals supplied to both systems.
+**Slide 1 · Report Table 4.** We held the 40 people and their five test groups fixed. The top three rows show the effect of changing the saved input. The bottom two rows begin a separate comparison with the same refitted regional signals supplied to both systems.
 
 ![Restarting after the saved map gave 30 of 40 correct, compared with 21 of 40 from the original signals, 20 on Windows and 17 on Colab with refitted signals](figures/restart.png)
 
@@ -72,7 +72,7 @@ The dashed line marks 50% on this balanced sample. Each correct decision moves a
 
 ## Agreement between computers
 
-**Slide 5 · Report Table 5.** The systems extracted features independently. We then scored both sets on one system with identical folds. A small difference in mean accuracy can hide changes in opposite directions.
+**Slide 4 · Report Table 5.** The systems extracted features independently. We then scored both sets on one system with identical folds. A small difference in mean accuracy can hide changes in opposite directions.
 
 ![Counts of paired PDE outcomes on Windows and Colab for the original 40 and archived NYU 226](figures/agreement.png)
 
@@ -84,7 +84,7 @@ The [hardware experiments](RESULTS.md#numerical-controls) separate several possi
 
 ## Accuracy and ROC AUC
 
-**Slide 4 · Report Table 2, updated comparison.** All four NYU rows below use the same 200 shuffled, stratified five-fold partitions. Each person appears once as a test case per partition.
+**Slide 2 · Report Table 2, updated comparison.** All four NYU rows below use the same 200 shuffled, stratified five-fold partitions. Each person appears once as a test case per partition.
 
 | NYU 226 | Accuracy | Mean ROC AUC | Correct / 45,200 |
 | --- | ---: | ---: | ---: |
@@ -101,7 +101,7 @@ Read each graph from left to right as the threshold becomes more permissive. The
 
 ### Why the 72% estimate changed
 
-**Slide 4 · Report section 3.2.** Selecting 39 entries once with all 226 labels gave the model information about the people it would later predict. To measure the effect, we repeated selection separately within each training fold.
+**Slide 3 · Report section 3.2.** Selecting 39 entries once with all 226 labels gave the model information about the people it would later predict. To measure the effect, we repeated selection separately within each training fold.
 
 ![Each gray line pairs one split with and without test-label access. The mean falls from 72.20% to 53.87% for accuracy and 0.804 to 0.545 for ROC AUC.](figures/selection.png)
 
@@ -109,7 +109,7 @@ Each light line joins the same partition under the two selection rules. The blac
 
 ## Robustness and next steps
 
-**Slide 6 · Report sections 3.3, 3.10 and 3.16.** With the two PDE features fixed, changing test groups yielded the following distributions.
+**Slides 3, 5 and 6 · Report sections 3.3, 3.10 and 3.16.** With the two PDE features fixed, changing test groups yielded the following distributions.
 
 ![Box plots of PDE accuracy over 200 shuffled five-fold partitions for the original saved and refit tables and the archived NYU sample](figures/partitions.png)
 
