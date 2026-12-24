@@ -15,7 +15,7 @@
 | 5 | [Numerical controls and seed sensitivity](RESULTS.md#numerical-controls) | Page 6 |
 | 6 | [Feature limitations, tuning and next experiment](#robustness-and-next-steps) | Page 7 |
 
-The six-slide deck, **fMRI Pipeline Reproducibility**, covers all seven pages of the 23 December illustrated companion, including its ten original figures, with the context from the 22 December report. Speaker notes are included on every slide. The extended report and companion are unchanged; their references to the earlier slide numbering refer to the [archived 21-slide PowerPoint](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pptx) and [PDF](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pdf). No installation is needed to read the figures.
+The six-slide deck, **fMRI Pipeline Reproducibility**, covers all seven pages of the 23 December illustrated companion, using its ten figures (with simplified hosted-run and zero-pair charts), with the context from the 22 December report. Speaker notes are included on every slide. The extended report and companion are unchanged; their references to the earlier slide numbering refer to the [archived 21-slide PowerPoint](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pptx) and [PDF](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pdf). No installation is needed to read the figures.
 
 ## Cohorts
 
