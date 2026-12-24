@@ -30,8 +30,8 @@ Both systems processed the **same 6,683 frames from 40 public participants**. Th
 
 | For the meeting | What to open |
 | --- | --- |
-| Follow the experiment from the first scan to the conclusions | [21 slides in the browser](docs/research/reading/ADHD_fMRI_Two_Archives.pdf) · [PowerPoint with notes](docs/research/reading/ADHD_fMRI_Two_Archives.pptx) |
-| Explain the new ROC curves, selection check and measured UMAP differences | [Illustrated companion](docs/research/reading/Research_companion.pdf) · [Walkthrough by slide number](docs/research/README.md) |
+| Follow the experiment from the first scan to the conclusions | [6 slides in the browser](docs/research/reading/ADHD_fMRI_Two_Archives.pdf) · [PowerPoint with notes](docs/research/reading/ADHD_fMRI_Two_Archives.pptx) · [Original 21-slide deck](https://github.com/HauTuocTreTuoi/fmri-pipeline-lab/blob/36bd50cca72bb976336f486484417414efee7ab1/docs/research/reading/ADHD_fMRI_Two_Archives.pptx) |
+| Explain the new ROC curves, selection check and measured UMAP differences | [Illustrated companion](docs/research/reading/Research_companion.pdf) · [Six-slide walkthrough](docs/research/README.md) |
 | Check the methods, tables and hardware trials | [Original research report](docs/research/reading/NYU_fMRI_Reproducibility_Report.pdf) · [Results by experiment](docs/research/RESULTS.md) |
 | Check the calculations | [Aggregate records](docs/research/data/) · [Analysis and plotting scripts](docs/research/code/README.md) · [Methods](METHODS.md) |
 
