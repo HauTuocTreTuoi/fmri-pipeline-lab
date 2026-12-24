@@ -1,0 +1,75 @@
+name: Compare six fMRI dimensionality reductions
+on:
+  push:
+    branches: [research/reduction-benchmark]
+    paths: ['.github/workflows/reduction-benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    name: "${{ matrix.cohort }} / ${{ matrix.os }}"
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        cohort: [40, 226]
+        os: [ubuntu-latest, windows-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install macOS OpenMP runtime
+        if: runner.os == 'macOS'
+        run: brew list libomp >/dev/null 2>&1 || brew install libomp
+      - run: python -m pip install -r requirements.txt
+      - name: Numerical reducer tests
+        run: python -m unittest discover -s tests -p test_reduction_benchmark.py -v
+      - name: Public data experiment
+        shell: bash
+        run: |
+          passes=1
+          if [ "${{ matrix.os }}" = ubuntu-latest ]; then passes=2; fi
+          python -u -m lab.reduction_benchmark --source public --cohort "${{ matrix.cohort }}" --passes "$passes" --output reduction-results/reduction-summary.json
+      - name: Report aggregate results only
+        if: always()
+        shell: bash
+        run: |
+          python -m lab.compare_reduction reduction-results --output reduction-results/summary.md
+          cat reduction-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reduction-${{ matrix.cohort }}-${{ matrix.os }}
+          path: |
+            reduction-results/reduction-summary.json
+            reduction-results/summary.md
+          if-no-files-found: warn
+  compare:
+    needs: benchmark
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reduction-*
+          path: aggregate
+      - run: python -m lab.compare_reduction aggregate --output compare/summary.md
+      - run: cat compare/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reduction-comparison
+          path: compare/summary.md
